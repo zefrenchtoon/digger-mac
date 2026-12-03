@@ -180,6 +180,9 @@ with a data offset, and a standard `SoundHeader`. The header starts at byte 14:
 
 The bag-wobble and bonus effects have loop points. The bag-fall sample captures
 365 sound ticks because the original effect continuously changes pitch.
+For compatibility with Sound Manager versions before System 7, playback uses
+the low-level `bufferCmd` interface rather than `SndPlay`; the resource header
+is validated and its sample Handle remains locked during playback.
 
 ### `DSEQ` music sequences
 
@@ -210,6 +213,6 @@ envelope. The first three sequences loop; the level-complete jingle does not.
 
 The Sound Manager backend uses the MIDI value to play notes on `noteSynth` and
 converts sound ticks to the synth's half-millisecond duration units. It maps
-the original per-tick volume envelope to a per-note amplitude. Effects use a
-separate `sampledSynth` channel. **Sound > Sound Test** provides an interactive
-resource check.
+the original per-tick volume envelope to a per-note amplitude and queues
+`quietCmd` after each timed note. Effects use a separate `sampledSynth`
+channel. **Sound > Sound Test** provides an interactive resource check.

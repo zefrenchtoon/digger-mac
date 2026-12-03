@@ -17,6 +17,11 @@ enum {
     kDSEQVersion = 1,
     kDSEQFlagLoop = 0x0001,
     kDSEQRestNote = 0xFF,
+    kSoundResourceFormat2 = 2,
+    kSoundResourceHeaderSize = 6,
+    kSoundCommandSize = 8,
+    kSoundHeaderSize = 22,
+    kSoundDataOffsetFlag = 0x8000,
     kMaxDSEQDurationTicks = 1000,
     kMaxMusicCommandsPerUpdate = 16,
     kMusicInitialVolume = 8,
@@ -49,7 +54,7 @@ static unsigned short gMusicNoteIndex;
 static unsigned long gMusicHalfMsRemainder;
 static short gMusicVolume = kMusicInitialVolume;
 static DSEQEnvelope gMusicEnvelope;
-static SndCommand gPendingMusicCommands[2];
+static SndCommand gPendingMusicCommands[3];
 static short gPendingMusicCount;
 static short gPendingMusicIndex;
 
@@ -64,6 +69,40 @@ static unsigned long ReadBE32(const unsigned char *data)
            ((unsigned long)data[1] << 16) |
            ((unsigned long)data[2] << 8) |
            (unsigned long)data[3];
+}
+
+static OSErr FindSoundHeaderOffset(Handle resource, unsigned long *offset)
+{
+    const unsigned char *data = (const unsigned char *)*resource;
+    Size resourceSize = GetHandleSize(resource);
+    unsigned long headerOffset;
+    unsigned long sampleLength;
+    unsigned long remaining;
+
+    if (resourceSize < kSoundResourceHeaderSize + kSoundCommandSize ||
+        ReadBE16(data) != kSoundResourceFormat2 ||
+        ReadBE16(data + 4) != 1 ||
+        ReadBE16(data + kSoundResourceHeaderSize) !=
+            (kSoundDataOffsetFlag | bufferCmd) ||
+        ReadBE16(data + kSoundResourceHeaderSize + 2) != 0) {
+        return badFormat;
+    }
+
+    headerOffset = ReadBE32(data + kSoundResourceHeaderSize + 4);
+    if (headerOffset < kSoundResourceHeaderSize + kSoundCommandSize ||
+        headerOffset > (unsigned long)resourceSize ||
+        (unsigned long)resourceSize - headerOffset < kSoundHeaderSize) {
+        return badFormat;
+    }
+
+    sampleLength = ReadBE32(data + headerOffset + 4);
+    remaining = (unsigned long)resourceSize - headerOffset - kSoundHeaderSize;
+    if (sampleLength == 0 || sampleLength != remaining) {
+        return badFormat;
+    }
+
+    *offset = headerOffset;
+    return noErr;
 }
 
 static void SetCommand(SndCommand *command, short cmd, short param1,
@@ -262,7 +301,8 @@ static OSErr PrepareMusicCommands(void)
                    (short)(volume * 5), 0);
         SetCommand(&gPendingMusicCommands[1], noteCmd,
                    durationHalfMilliseconds, midiNote);
-        gPendingMusicCount = 2;
+        SetCommand(&gPendingMusicCommands[2], quietCmd, 0, 0);
+        gPendingMusicCount = 3;
     }
     gPendingMusicIndex = 0;
     return noErr;
@@ -349,6 +389,8 @@ OSErr MacSound_Initialize(short soundRefNum)
 OSErr MacSound_PlayEffect(short resourceId)
 {
     Handle resource;
+    SndCommand command;
+    unsigned long soundHeaderOffset;
     OSErr error;
 
     if (!gInitialized) {
@@ -364,7 +406,15 @@ OSErr MacSound_PlayEffect(short resourceId)
         return error;
     }
 
-    error = SndPlay(gEffectsChannel, resource, true);
+    error = FindSoundHeaderOffset(resource, &soundHeaderOffset);
+    if (error != noErr) {
+        ReleaseHandle(&resource);
+        return error;
+    }
+
+    SetCommand(&command, bufferCmd, 0,
+               (long)(Ptr)(*resource + soundHeaderOffset));
+    error = SndDoImmediate(gEffectsChannel, &command);
     if (error != noErr) {
         ReleaseHandle(&resource);
         return error;
