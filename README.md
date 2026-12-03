@@ -47,7 +47,7 @@ res/files/          Sources of the external resource files
 src/                C sources
   common/           Definitions shared by every layer
   platform/mac/     Macintosh Toolbox layer
-tools/              Asset conversion scripts (Python 3)
+tools/              Asset conversion scripts (Python 3, from phase 1)
 spec/               Reference material (original DOS sources, examples)
 ```
 
