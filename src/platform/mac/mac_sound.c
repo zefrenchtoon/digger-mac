@@ -66,7 +66,7 @@ static unsigned short gMusicNoteIndex;
 static unsigned long gMusicHalfMsRemainder;
 static short gMusicVolume = kMusicInitialVolume;
 static DSEQEnvelope gMusicEnvelope;
-static SndCommand gPendingMusicCommands[3];
+static SndCommand gPendingMusicCommands[2];
 static short gPendingMusicCount;
 static short gPendingMusicIndex;
 
@@ -313,8 +313,7 @@ static OSErr PrepareMusicCommands(void)
                    (short)(volume * 5), 0);
         SetCommand(&gPendingMusicCommands[1], noteCmd,
                    durationHalfMilliseconds, midiNote);
-        SetCommand(&gPendingMusicCommands[2], quietCmd, 0, 0);
-        gPendingMusicCount = 3;
+        gPendingMusicCount = 2;
     }
     gPendingMusicIndex = 0;
     return noErr;

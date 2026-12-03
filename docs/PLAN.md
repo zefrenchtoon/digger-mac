@@ -87,9 +87,9 @@ Status values: `done`, `in progress`, `pending`, `deferred`.
 | 2.2 | `tools/snd2rez.py`: PC-speaker rendering to `'snd '`, music to note sequences, tests | done |
 | 2.3 | Sound Manager backend (effects channel and music synthesiser) with a MIDI-ready interface; sound test screen | in progress |
 | 2.4 | Optional audio diagnostic disk tracing Sound Manager calls | done |
-| 2.5 | Fix the System 6.0.5 effect crash (system error ID 12 after `SndChannelStatus`) | in progress |
+| 2.5 | Fix the System 6.0.5 effect crash (system error ID 12 after `SndChannelStatus`) | done |
 | 2.6 | Buffer diagnostic traces in memory so tracing no longer alters music timing | done |
-| 2.7 | Fix the System 6.0.5 music freeze | pending |
+| 2.7 | Fix the System 6.0.5 music freeze | in progress |
 | 2.8 | Match the original music tempo (playback is currently too fast) | pending |
 | 2.9 | Validate effects, stop, looping music and one-shot jingle on System 6.0.5 (Macintosh SE in Snow) and System 7 | pending |
 
@@ -100,8 +100,8 @@ Reproduced on a Macintosh SE running System 6.0.5 in Snow through
 
 | Symptom | Evidence | Lead |
 |---|---|---|
-| Effect playback ends with system error ID 12 | `bufferCmd` starts the sound; the following `SndChannelStatus` call in `MacSound_Update` never returns | `SndChannelStatus` has been removed; the sample handle remains locked until the channel is quiet and flushed. Snow verification is pending |
-| Music freezes the system after a few seconds | Not reproduced while tracing, since on-screen traces slow the music pump | Traces are buffered and redrawn at most every 30 ticks; review queued `quietCmd` and `queueFull` handling |
+| Effect playback ends with system error ID 12 | `bufferCmd` starts the sound; the following `SndChannelStatus` call in `MacSound_Update` never returns | `SndChannelStatus` was removed and the sample handle remains locked until the channel is quiet and flushed. The user confirmed effects now play in Snow |
+| Music freezes the system after a few seconds | Buffered trace ends at `Music SndDoCommand [3] ...`; this is the queued `quietCmd` after a timed note | Per-note `quietCmd` enqueue removed; retest in Snow. Review queue-full handling if the freeze persists |
 | Music plays faster than the original | A short Background note should last about 179 ms | Measure an isolated note in Snow; check the `noteCmd` duration unit on System 6 |
 
 ### Phase 3: levels
@@ -171,6 +171,9 @@ Reproduced on a Macintosh SE running System 6.0.5 in Snow through
 - Diagnostic traces located the effect crash after `SndChannelStatus`; the
   music freeze and the fast music tempo remain open on System 6.0.5.
 - `MacSound_Update` no longer queries effect-channel status; active sample
-  memory stays locked until the channel is quiet and flushed.
+  memory stays locked until the channel is quiet and flushed; effects now play
+  under System 6.0.5 in Snow.
 - Audio diagnostic traces are buffered and refreshed periodically instead of
   redrawing after every Sound Manager call.
+- The diagnostic trace captured a non-returning queued `quietCmd`; music notes
+  now rely on their timed `noteCmd` duration instead of enqueuing `quietCmd`.
