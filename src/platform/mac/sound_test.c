@@ -6,6 +6,7 @@
 #include "sound_test.h"
 
 #include <Fonts.h>
+#include <OSUtils.h>
 #include <Quickdraw.h>
 #include <Sound.h>
 #include <stdio.h>
@@ -21,6 +22,7 @@ enum {
     kTraceRows = 5,
     kTraceHeight = 12,
     kTraceTop = 191,
+    kTraceRefreshTicks = 30,
 #else
     kSoundTestHeight = 170,
 #endif
@@ -77,6 +79,8 @@ static SoundTraceEntry gTrace[kTraceRows];
 static unsigned long gTraceNumber;
 static short gTraceNext;
 static short gTraceCount;
+static unsigned long gTraceLastRefresh;
+static Boolean gTraceDirty;
 #endif
 
 static void DrawCString(short x, short y, const char *text)
@@ -129,6 +133,30 @@ static void DrawTraceRows(short firstRow)
     SetPort(savedPort);
 }
 
+static void RefreshTraceIfDue(void)
+{
+    unsigned long now;
+
+    if (gSoundTestWindow == NULL || !gTraceDirty) {
+        return;
+    }
+
+    now = TickCount();
+    if ((unsigned long)(now - gTraceLastRefresh) < kTraceRefreshTicks ||
+        FrontWindow() != gSoundTestWindow) {
+        return;
+    }
+
+    DrawTraceRows(0);
+    gTraceDirty = false;
+    gTraceLastRefresh = now;
+}
+
+void SoundTest_Update(void)
+{
+    RefreshTraceIfDue();
+}
+
 void SoundTest_TraceCall(const char *operation, short detail)
 {
     SoundTraceEntry *entry;
@@ -145,7 +173,8 @@ void SoundTest_TraceCall(const char *operation, short detail)
     if (gTraceCount < kTraceRows) {
         gTraceCount++;
     }
-    DrawTraceRows(0);
+    gTraceDirty = true;
+    RefreshTraceIfDue();
 }
 
 void SoundTest_TraceReturn(OSErr result)
@@ -158,7 +187,8 @@ void SoundTest_TraceReturn(OSErr result)
     entry = &gTrace[(gTraceNext + kTraceRows - 1) % kTraceRows];
     entry->result = result;
     entry->returned = true;
-    DrawTraceRows(kTraceRows - 1);
+    gTraceDirty = true;
+    RefreshTraceIfDue();
 }
 #endif
 
@@ -206,6 +236,8 @@ OSErr SoundTest_Open(short screenWidth, short screenHeight)
     gTraceNext = 0;
     gTraceCount = 0;
     gTraceNumber = 0;
+    gTraceLastRefresh = TickCount();
+    gTraceDirty = false;
 #endif
     SetPort(gSoundTestWindow);
     SoundTest_Draw(gSoundTestWindow);
@@ -300,6 +332,8 @@ void SoundTest_Draw(WindowPtr window)
 #ifdef DIGGER_AUDIO_DIAGNOSTICS
     DrawCString(kSoundTestMargin, kTraceTop - 5, "Sound Manager trace");
     DrawTraceRows(0);
+    gTraceDirty = false;
+    gTraceLastRefresh = TickCount();
 #endif
 }
 

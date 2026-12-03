@@ -134,7 +134,7 @@ flowchart LR
 
 ## Testing
 
-- Macintosh SE: [Mini vMac](https://www.gryphel.com/c/minivmac/) with
+- Macintosh SE: Snow through [Infinite Mac](https://infinitemac.org) with
   System 6.0.5.
 - Macintosh IIsi: [Basilisk II](https://basilisk.cebix.net/) with
   System 7.1 in 256 colours.
@@ -148,15 +148,17 @@ Run `.\build.ps1 -AudioDiagnostics` in PowerShell or
 `./build.sh --audio-diagnostics` in Bash to produce
 `build-audio-diag/DiggerMac-AudioDiag.dsk`, separate from the normal image.
 
-Boot Mini vMac with System 6.0.5, mount the diagnostic image, and launch
-`Digger` from the **Digger Audio Diag** volume. Open **Sound > Sound Test**
-and check that the window title is **Digger Audio Diagnostic**.
+Open the diagnostic image in Snow through Infinite Mac with System 6.0.5,
+then launch `Digger` from the **Digger Audio Diag** volume. Open
+**Sound > Sound Test** and check that the window title is
+**Digger Audio Diagnostic**.
 
 1. Press Space to play **Firing**. If the system bombs, photograph or
    transcribe the last visible trace lines and the error ID before restarting.
 2. Relaunch the app and press M to play **Bonus** without playing an effect
    first. If the system freezes, capture the last visible trace lines.
 
+Trace entries are buffered in memory and redrawn at most every 30 ticks.
 The newest entry is at the bottom. `...` means no return was recorded;
 `->` shows the returned error code (`0` means success, `-203` means the
 music queue is full). Brackets show the command number (`3` quiet,

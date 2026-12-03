@@ -8,7 +8,6 @@
 #include <Memory.h>
 #include <Resources.h>
 #include <Sound.h>
-#include <string.h>
 
 #ifdef DIGGER_AUDIO_DIAGNOSTICS
 #include "sound_test.h"
@@ -54,6 +53,7 @@ typedef struct DSEQEnvelope {
 
 static SndChannelPtr gEffectsChannel;
 static SndChannelPtr gMusicChannel;
+/* Keep the active sample locked until the channel is quiet and flushed. */
 static Handle gEffectResource;
 static Handle gMusicResource;
 static short gSoundsRefNum = -1;
@@ -560,20 +560,6 @@ OSErr MacSound_Update(void)
         return noErr;
     }
 
-    if (gEffectResource != NULL) {
-        SCStatus status;
-
-        memset(&status, 0, sizeof(status));
-        TRACE_SOUND_CALL(error, "Effect SndChannelStatus", sizeof(status),
-                         SndChannelStatus(gEffectsChannel,
-                                          (short)sizeof(status), &status));
-        if (error != noErr) {
-            return error;
-        }
-        if (!status.scChannelBusy) {
-            ReleaseHandle(&gEffectResource);
-        }
-    }
     error = QueueMusicCommands();
     if (error != noErr) {
         MacSound_StopMusic();

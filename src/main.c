@@ -295,6 +295,9 @@ static void EventLoop(void)
             HandleEvent(&event);
         }
         soundError = MacSound_Update();
+#ifdef DIGGER_AUDIO_DIAGNOSTICS
+        SoundTest_Update();
+#endif
         if (soundError != noErr) {
             if (!soundErrorReported) {
                 Alert(kAlertSoundError, NULL);
