@@ -1,0 +1,270 @@
+/*
+ * Digger for Macintosh 68k
+ * Application entry point: Toolbox initialisation, menus, event loop and a
+ * diagnostic window describing the host machine and resource files.
+ */
+
+#include <Quickdraw.h>
+#include <Fonts.h>
+#include <Windows.h>
+#include <Menus.h>
+#include <TextEdit.h>
+#include <Dialogs.h>
+#include <Events.h>
+#include <Memory.h>
+#include <ToolUtils.h>
+#include <Devices.h>
+#include <TextUtils.h>
+#include <stdio.h>
+#include <string.h>
+
+#include "platform/mac/mac_env.h"
+#include "platform/mac/mac_resfiles.h"
+
+enum {
+    kMenuBarID = 128,
+    kMenuApple = 128,
+    kMenuFile  = 129,
+    kItemAbout = 1,
+    kItemQuit  = 1,
+    kAlertAbout = 128,
+    kAlertMissingFiles = 129
+};
+
+#define DIAG_WINDOW_WIDTH  400
+#define DIAG_WINDOW_HEIGHT 220
+#define DIAG_LINE_HEIGHT   14
+#define DIAG_MARGIN        10
+
+static MacEnv     gEnv;
+static WindowPtr  gDiagWindow;
+static Boolean    gQuit;
+
+static void InitToolbox(void)
+{
+    MaxApplZone();
+    InitGraf(&qd.thePort);
+    InitFonts();
+    InitWindows();
+    InitMenus();
+    TEInit();
+    InitDialogs(NULL);
+    FlushEvents(everyEvent, 0);
+    InitCursor();
+}
+
+static void SetupMenus(void)
+{
+    Handle menuBar = GetNewMBar(kMenuBarID);
+
+    SetMenuBar(menuBar);
+    AppendResMenu(GetMenuHandle(kMenuApple), 'DRVR');
+    DrawMenuBar();
+}
+
+static void DrawCLine(short line, const char *text)
+{
+    Str255 pstr;
+    size_t len = strlen(text);
+
+    if (len > 255) {
+        len = 255;
+    }
+    pstr[0] = (unsigned char)len;
+    memcpy(pstr + 1, text, len);
+
+    MoveTo(DIAG_MARGIN, DIAG_MARGIN + DIAG_LINE_HEIGHT * (line + 1));
+    DrawString(pstr);
+}
+
+static void PToC(const unsigned char *p, char *c, size_t size)
+{
+    size_t len = p[0];
+
+    if (len >= size) {
+        len = size - 1;
+    }
+    memcpy(c, p + 1, len);
+    c[len] = '\0';
+}
+
+static void DrawDiagnostics(void)
+{
+    char buf[256];
+    char name[64];
+    char desc[128];
+    short line = 0;
+    int i;
+
+    EraseRect(&gDiagWindow->portRect);
+    TextFont(kFontIDMonaco);
+    TextSize(9);
+
+    sprintf(buf, "CPU %s  System %x.%x.%x  machine %d",
+            MacEnv_ProcessorName(&gEnv),
+            (gEnv.systemVersion >> 8) & 0xFF,
+            (gEnv.systemVersion >> 4) & 0x0F,
+            gEnv.systemVersion & 0x0F,
+            gEnv.machineType);
+    DrawCLine(line++, buf);
+
+    sprintf(buf, "Screen %dx%d, %d bpp, Color QuickDraw: %s",
+            gEnv.screenWidth, gEnv.screenHeight, gEnv.screenDepth,
+            gEnv.hasColorQD ? "yes" : "no");
+    DrawCLine(line++, buf);
+
+    sprintf(buf, "Graphics set: %s",
+            MacEnv_WantsColor(&gEnv) ? "Color" : "B&W");
+    DrawCLine(line++, buf);
+    line++;
+
+    for (i = 0; i < kResFileCount; i++) {
+        const ResFileInfo *info = ResFiles_Get((ResFileId)i);
+
+        PToC(info->name, name, sizeof(name));
+        if (info->refNum != -1) {
+            sprintf(buf, "%-22s OK  v%d", name, info->formatVersion);
+        } else {
+            sprintf(buf, "%-22s %s (err %d)", name,
+                    info->required ? "MISSING" : "absent", info->openError);
+        }
+        DrawCLine(line++, buf);
+
+        if (info->refNum != -1) {
+            PToC(info->description, desc, sizeof(desc));
+            sprintf(buf, "    %s", desc);
+            DrawCLine(line++, buf);
+        }
+    }
+}
+
+static void CreateDiagWindow(void)
+{
+    Rect bounds;
+    short left = (gEnv.screenWidth - DIAG_WINDOW_WIDTH) / 2;
+    short top = 60;
+
+    SetRect(&bounds, left, top,
+            left + DIAG_WINDOW_WIDTH, top + DIAG_WINDOW_HEIGHT);
+
+    if (gEnv.hasColorQD) {
+        gDiagWindow = NewCWindow(NULL, &bounds, "\pDigger",
+                                 true, noGrowDocProc, (WindowPtr)-1,
+                                 true, 0);
+    } else {
+        gDiagWindow = NewWindow(NULL, &bounds, "\pDigger",
+                                true, noGrowDocProc, (WindowPtr)-1,
+                                true, 0);
+    }
+    SetPort(gDiagWindow);
+}
+
+static void DoMenuCommand(long menuResult)
+{
+    short menuID = HiWord(menuResult);
+    short item = LoWord(menuResult);
+
+    if (menuID == kMenuApple) {
+        if (item == kItemAbout) {
+            Alert(kAlertAbout, NULL);
+        } else {
+            Str255 daName;
+            GetMenuItemText(GetMenuHandle(kMenuApple), item, daName);
+            OpenDeskAcc(daName);
+        }
+    } else if (menuID == kMenuFile && item == kItemQuit) {
+        gQuit = true;
+    }
+    HiliteMenu(0);
+}
+
+static void HandleMouseDown(EventRecord *event)
+{
+    WindowPtr window;
+    short part = FindWindow(event->where, &window);
+
+    switch (part) {
+    case inMenuBar:
+        DoMenuCommand(MenuSelect(event->where));
+        break;
+    case inSysWindow:
+        SystemClick(event, window);
+        break;
+    case inDrag: {
+        Rect limits = qd.screenBits.bounds;
+        DragWindow(window, event->where, &limits);
+        break;
+    }
+    case inGoAway:
+        if (TrackGoAway(window, event->where)) {
+            gQuit = true;
+        }
+        break;
+    case inContent:
+        if (window != FrontWindow()) {
+            SelectWindow(window);
+        }
+        break;
+    }
+}
+
+static void HandleEvent(EventRecord *event)
+{
+    switch (event->what) {
+    case mouseDown:
+        HandleMouseDown(event);
+        break;
+    case keyDown:
+    case autoKey:
+        if (event->modifiers & cmdKey) {
+            DoMenuCommand(MenuKey((char)(event->message & charCodeMask)));
+        }
+        break;
+    case updateEvt: {
+        WindowPtr window = (WindowPtr)event->message;
+        BeginUpdate(window);
+        if (window == gDiagWindow) {
+            SetPort(window);
+            DrawDiagnostics();
+        }
+        EndUpdate(window);
+        break;
+    }
+    }
+}
+
+static void EventLoop(void)
+{
+    EventRecord event;
+
+    while (!gQuit) {
+        Boolean gotEvent;
+
+        if (gEnv.hasWaitNextEvent) {
+            gotEvent = WaitNextEvent(everyEvent, &event, 30, NULL);
+        } else {
+            SystemTask();
+            gotEvent = GetNextEvent(everyEvent, &event);
+        }
+        if (gotEvent) {
+            HandleEvent(&event);
+        }
+    }
+}
+
+int main(void)
+{
+    InitToolbox();
+    MacEnv_Detect(&gEnv);
+    SetupMenus();
+
+    if (!ResFiles_OpenAll(MacEnv_WantsColor(&gEnv))) {
+        Alert(kAlertMissingFiles, NULL);
+    }
+
+    CreateDiagWindow();
+    EventLoop();
+
+    ResFiles_CloseAll();
+    return 0;
+}

@@ -1,0 +1,106 @@
+/*
+ * Digger for Macintosh 68k
+ * Application resources: menus, alerts, version and memory requirements.
+ */
+
+#include "Menus.r"
+#include "Dialogs.r"
+#include "MacTypes.r"
+#include "Processes.r"
+
+resource 'MBAR' (128) {
+    { 128, 129 }
+};
+
+resource 'MENU' (128) {
+    128, textMenuProc, 0x7FFFFFFD, enabled, apple,
+    {
+        "About Digger...", noIcon, noKey, noMark, plain;
+        "-", noIcon, noKey, noMark, plain
+    }
+};
+
+resource 'MENU' (129) {
+    129, textMenuProc, allEnabled, enabled, "File",
+    {
+        "Quit", noIcon, "Q", noMark, plain
+    }
+};
+
+resource 'ALRT' (128) {
+    { 60, 60, 180, 400 },
+    128,
+    {
+        OK, visible, sound1,
+        OK, visible, sound1,
+        OK, visible, sound1,
+        OK, visible, sound1
+    },
+    centerMainScreen
+};
+
+resource 'DITL' (128) {
+    {
+        { 85, 250, 105, 320 },
+        Button { enabled, "OK" };
+
+        { 10, 20, 75, 320 },
+        StaticText { disabled,
+            "Digger for Macintosh 68k\n"
+            "Based on Digger Remastered by Andrew Jenner.\n"
+            "Distributed under the GNU GPL v2." }
+    }
+};
+
+resource 'ALRT' (129) {
+    { 60, 60, 180, 400 },
+    129,
+    {
+        OK, visible, sound1,
+        OK, visible, sound1,
+        OK, visible, sound1,
+        OK, visible, sound1
+    },
+    centerMainScreen
+};
+
+resource 'DITL' (129) {
+    {
+        { 85, 250, 105, 320 },
+        Button { enabled, "OK" };
+
+        { 10, 20, 75, 320 },
+        StaticText { disabled,
+            "Some Digger resource files are missing or have an "
+            "incompatible version. Keep them in the same folder "
+            "as the application." }
+    }
+};
+
+resource 'vers' (1) {
+    0x00, 0x01, development, 0x00,
+    verUS,
+    "0.1d0",
+    "0.1d0, GNU GPL v2"
+};
+
+resource 'SIZE' (-1) {
+    reserved,
+    ignoreSuspendResumeEvents,
+    reserved,
+    cannotBackground,
+    needsActivateOnFGSwitch,
+    backgroundAndForeground,
+    dontGetFrontClicks,
+    ignoreChildDiedEvents,
+    is32BitCompatible,
+    notHighLevelEventAware,
+    onlyLocalHLEvents,
+    notStationeryAware,
+    dontUseTextEditServices,
+    reserved,
+    reserved,
+    reserved,
+    1024 * 1024,
+    768 * 1024
+};

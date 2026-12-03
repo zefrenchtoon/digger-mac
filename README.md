@@ -1,0 +1,121 @@
+**Digger for Macintosh 68k** is a port of [Digger Remastered](http://www.digger.org) to the classic
+Macintosh, built with the [Retro68](https://github.com/autc04/Retro68)
+cross-compilation toolchain.
+
+A single 68000 application runs on both:
+
+| Machine | CPU | Display | QuickDraw | System |
+|---|---|---|---|---|
+| Macintosh SE | 68000 | 512x342, black and white | Classic | 6.0.8 or later |
+| Macintosh IIsi | 68030 | 640x480, 256 colours | Color | 7.x |
+
+Color QuickDraw is detected at launch and the matching graphics file is
+loaded.
+
+## Project status
+
+Development follows the step-by-step plan described in
+[docs/PLAN.md](docs/PLAN.md): build bootstrap, sprites, sounds, levels and
+finally the game engine. The application currently opens a diagnostic window
+showing the detected machine and the state of each resource file.
+
+## Distribution layout
+
+The game is made of an application and four resource files that must stay in
+the same folder:
+
+| Finder name | Type | Content |
+|---|---|---|
+| `Digger` | `APPL` | Application |
+| `Digger Sounds` | `DSND` | Sound effects and music |
+| `Digger B&W Graphics` | `DGBW` | 1-bit sprites, font and title screen |
+| `Digger Color Graphics` | `DGCL` | 8-bit sprites, font, title screen and palette |
+| `Digger Levels` | `DLVL` | Level layouts |
+
+All files use the creator code `DIGR`. The colour graphics file can be
+omitted on black and white machines.
+
+## Repository layout
+
+```text
+CMakeLists.txt      Build definition (Retro68 toolchain)
+build.sh, build.ps1 Docker build scripts
+cmake/              CMake helpers (resource files, disk image)
+docs/               Plan, architecture and format documentation
+res/app/            Application resources (menus, alerts, version)
+res/files/          Sources of the external resource files
+src/                C sources
+  common/           Definitions shared by every layer
+  platform/mac/     Macintosh Toolbox layer
+tools/              Asset conversion scripts (Python 3)
+spec/               Reference material (original DOS sources, examples)
+```
+
+## Building
+
+### Prerequisites
+
+- Docker (Docker Desktop on Windows).
+- Git Bash or PowerShell.
+
+The Retro68 toolchain is provided by the `ghcr.io/autc04/retro68` image; no
+local installation is required.
+
+### Build commands
+
+From Git Bash:
+
+```bash
+./build.sh
+./build.sh --clean --build-dir build-retro68
+```
+
+From PowerShell:
+
+```powershell
+.\build.ps1
+.\build.ps1 -Clean -BuildDir build-retro68
+```
+
+Both scripts mount the project in the container and run:
+
+```bash
+cmake -S . -B build-retro68 \
+  -DCMAKE_TOOLCHAIN_FILE=/Retro68-build/toolchain/m68k-apple-macos/cmake/retro68.toolchain.cmake
+cmake --build build-retro68
+```
+
+### Build outputs
+
+| File | Description |
+|---|---|
+| `build-retro68/DiggerMac.dsk` | 1.4 MB HFS disk image with the application and all resource files |
+| `build-retro68/Digger.bin` | Application (MacBinary) |
+| `build-retro68/Digger *.bin` | Resource files (MacBinary) |
+
+```mermaid
+flowchart LR
+    C[src/*.c] --> GCC[m68k gcc] --> APP[Digger.bin]
+    R1[res/app/*.r] --> REZ1[Rez] --> APP
+    R2[res/files/*.r] --> REZ2[Rez] --> RES[Digger *.bin]
+    APP --> HFS[hfsutils]
+    RES --> HFS
+    HFS --> DSK[DiggerMac.dsk]
+```
+
+## Testing
+
+- Macintosh SE: [Mini vMac](https://www.gryphel.com/c/minivmac/) with
+  System 6.0.8.
+- Macintosh IIsi: [Basilisk II](https://basilisk.cebix.net/) with
+  System 7.1 in 256 colours.
+
+Mount `DiggerMac.dsk` in the emulator, copy the folder content to the
+startup disk if needed, then launch `Digger`.
+
+## License
+
+Digger Remastered is Copyright (c) Andrew Jenner 1998-2004 and distributed
+under the GNU General Public License version 2. This port is distributed
+under the same license; see [COPYING](COPYING). The original sources are kept
+in `spec/digsrc` for reference.

@@ -1,0 +1,7 @@
+* text=auto
+*.sh text eol=lf
+*.dsk binary
+*.spr binary
+*.bmp binary
+*.zip binary
+
