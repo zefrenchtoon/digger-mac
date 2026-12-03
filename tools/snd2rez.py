@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import math
 import re
 import struct
 from dataclasses import dataclass
@@ -20,6 +21,8 @@ RESOURCE_VERSION = 1
 DSEQ_HEADER_SIZE = 24
 DSEQ_FLAG_LOOP = 0x0001
 DSEQ_END_MARKER = 0x7D64
+DSEQ_REST_PERIOD = 0x7D00
+DSEQ_REST_MIDI_NOTE = 0xFF
 SND_FORMAT_2 = 2
 SND_BUFFER_COMMAND = 0x8051
 SND_HEADER_OFFSET = 14
@@ -37,6 +40,7 @@ class Note:
     period: int
     duration: int
     note_width: int
+    midi_note: int
 
 
 @dataclass(frozen=True)
@@ -101,8 +105,18 @@ def _music_notes(
             or note_width > 0xFFFF
         ):
             raise ValueError(f"{name} contains a note outside the DSEQ range")
-        notes.append(Note(period, ticks, note_width))
+        notes.append(Note(period, ticks, note_width, period_to_midi(period)))
     return tuple(notes)
+
+
+def period_to_midi(period: int) -> int:
+    if period <= 0 or period > 0xFFFF:
+        raise ValueError("Timer period must fit in an unsigned 16-bit value")
+    if period == DSEQ_REST_PERIOD:
+        return DSEQ_REST_MIDI_NOTE
+    frequency = TIMER_CLOCK_HZ / period
+    midi_note = round(69 + 12 * math.log2(frequency / 440))
+    return max(0, min(127, midi_note))
 
 
 def build_sequences(source: str) -> list[Sequence]:
@@ -133,7 +147,9 @@ def build_sequences(source: str) -> list[Sequence]:
     level_periods = parse_c_array(source, "newlevjingle")
     if not level_periods or any(period > 0xFFFF for period in level_periods):
         raise ValueError("newlevjingle contains no notes or an invalid period")
-    level_notes = tuple(Note(period, 20, 0) for period in level_periods)
+    level_notes = tuple(
+        Note(period, 20, 0, period_to_midi(period)) for period in level_periods
+    )
     sequences.append(
         Sequence(
             RESOURCE_ID_BASE + 3,
@@ -387,7 +403,14 @@ def encode_sequence(sequence: Sequence) -> bytes:
     if len(header) != DSEQ_HEADER_SIZE:
         raise ValueError("DSEQ header size mismatch")
     notes = b"".join(
-        struct.pack(">HHH", note.period, note.duration, note.note_width)
+        struct.pack(
+            ">HHHBB",
+            note.period,
+            note.duration,
+            note.note_width,
+            note.midi_note,
+            0,
+        )
         for note in sequence.notes
     )
     return header + notes

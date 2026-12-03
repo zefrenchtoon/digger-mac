@@ -9,7 +9,7 @@
 #include "Processes.r"
 
 resource 'MBAR' (128) {
-    { 128, 129, 130 }
+    { 128, 129, 130, 131 }
 };
 
 resource 'MENU' (128) {
@@ -31,6 +31,13 @@ resource 'MENU' (130) {
     130, textMenuProc, allEnabled, enabled, "Graphics",
     {
         "Sprite Viewer", noIcon, "V", noMark, plain
+    }
+};
+
+resource 'MENU' (131) {
+    131, textMenuProc, allEnabled, enabled, "Sound",
+    {
+        "Sound Test", noIcon, "T", noMark, plain
     }
 };
 
@@ -104,6 +111,29 @@ resource 'DITL' (130) {
         { 10, 20, 75, 320 },
         StaticText { disabled,
             "The sprite viewer could not be opened." }
+    }
+};
+
+resource 'ALRT' (131) {
+    { 60, 60, 180, 400 },
+    131,
+    {
+        OK, visible, sound1,
+        OK, visible, sound1,
+        OK, visible, sound1,
+        OK, visible, sound1
+    },
+    centerMainScreen
+};
+
+resource 'DITL' (131) {
+    {
+        { 85, 250, 105, 320 },
+        Button { enabled, "OK" };
+
+        { 10, 20, 75, 320 },
+        StaticText { disabled,
+            "The Sound Manager could not perform the requested operation." }
     }
 };
 

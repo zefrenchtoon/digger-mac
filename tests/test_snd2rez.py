@@ -18,6 +18,7 @@ from tools.snd2rez import (
     encode_sound_resource,
     generate,
     parse_c_array,
+    period_to_midi,
     render_pcm,
 )
 
@@ -60,12 +61,20 @@ class Snd2RezTests(unittest.TestCase):
         self.assertEqual(sequences[2].notes[0].note_width, 10)
         self.assertEqual(len(sequences[3].notes), 11)
         self.assertTrue(all(note.duration == 20 for note in sequences[3].notes))
+        self.assertEqual(sequences[0].notes[0].midi_note, 60)
+        self.assertEqual(sequences[2].notes[0].midi_note, 0xFF)
+
+    def test_timer_periods_convert_to_midi_notes(self):
+        self.assertEqual(period_to_midi(2712), 69)
+        self.assertEqual(period_to_midi(0x7D00), 0xFF)
+        with self.assertRaises(ValueError):
+            period_to_midi(0)
 
     def test_dseq_encoding_has_expected_header_and_note_pairs(self):
         sequence = build_sequences(self.source)[0]
         data = encode_sequence(sequence)
 
-        self.assertEqual(len(data), DSEQ_HEADER_SIZE + len(sequence.notes) * 6)
+        self.assertEqual(len(data), DSEQ_HEADER_SIZE + len(sequence.notes) * 8)
         self.assertEqual(
             struct.unpack_from(">HHIHHHHHHHH", data),
             (
@@ -83,11 +92,13 @@ class Snd2RezTests(unittest.TestCase):
             ),
         )
         self.assertEqual(
-            struct.unpack_from(">HHH", data, DSEQ_HEADER_SIZE),
+            struct.unpack_from(">HHHBB", data, DSEQ_HEADER_SIZE),
             (
                 sequence.notes[0].period,
                 sequence.notes[0].duration,
                 sequence.notes[0].note_width,
+                sequence.notes[0].midi_note,
+                0,
             ),
         )
 

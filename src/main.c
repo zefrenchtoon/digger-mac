@@ -19,7 +19,9 @@
 #include <string.h>
 
 #include "platform/mac/mac_env.h"
+#include "platform/mac/mac_sound.h"
 #include "platform/mac/mac_resfiles.h"
+#include "platform/mac/sound_test.h"
 #include "platform/mac/sprite_viewer.h"
 
 enum {
@@ -27,12 +29,15 @@ enum {
     kMenuApple = 128,
     kMenuFile  = 129,
     kMenuGraphics = 130,
+    kMenuSound = 131,
     kItemAbout = 1,
     kItemQuit  = 1,
     kItemSpriteViewer = 1,
+    kItemSoundTest = 1,
     kAlertAbout = 128,
     kAlertMissingFiles = 129,
-    kAlertViewerError = 130
+    kAlertViewerError = 130,
+    kAlertSoundError = 131
 };
 
 #define DIAG_WINDOW_WIDTH  400
@@ -183,6 +188,10 @@ static void DoMenuCommand(long menuResult)
                                gEnv.screenWidth, gEnv.screenHeight)) {
             Alert(kAlertViewerError, NULL);
         }
+    } else if (menuID == kMenuSound && item == kItemSoundTest) {
+        if (SoundTest_Open(gEnv.screenWidth, gEnv.screenHeight) != noErr) {
+            Alert(kAlertSoundError, NULL);
+        }
     }
     HiliteMenu(0);
 }
@@ -208,6 +217,10 @@ static void HandleMouseDown(EventRecord *event)
         if (TrackGoAway(window, event->where)) {
             if (window == gDiagWindow) {
                 gQuit = true;
+            } else if (window == SoundTest_GetWindow()) {
+                if (SoundTest_Close(window) != noErr) {
+                    Alert(kAlertSoundError, NULL);
+                }
             } else {
                 SpriteViewer_Close(window);
             }
@@ -229,6 +242,16 @@ static void HandleEvent(EventRecord *event)
         break;
     case keyDown:
     case autoKey:
+        {
+            OSErr soundError;
+
+            if (SoundTest_HandleKey(event, &soundError)) {
+                if (soundError != noErr) {
+                    Alert(kAlertSoundError, NULL);
+                }
+                break;
+            }
+        }
         if (SpriteViewer_HandleKey(event)) {
             break;
         }
@@ -244,6 +267,8 @@ static void HandleEvent(EventRecord *event)
             DrawDiagnostics();
         } else if (window == SpriteViewer_GetWindow()) {
             SpriteViewer_Draw(window);
+        } else if (window == SoundTest_GetWindow()) {
+            SoundTest_Draw(window);
         }
         EndUpdate(window);
         break;
@@ -254,9 +279,11 @@ static void HandleEvent(EventRecord *event)
 static void EventLoop(void)
 {
     EventRecord event;
+    Boolean soundErrorReported = false;
 
     while (!gQuit) {
         Boolean gotEvent;
+        OSErr soundError;
 
         if (gEnv.hasWaitNextEvent) {
             gotEvent = WaitNextEvent(everyEvent, &event, 30, NULL);
@@ -266,6 +293,15 @@ static void EventLoop(void)
         }
         if (gotEvent) {
             HandleEvent(&event);
+        }
+        soundError = MacSound_Update();
+        if (soundError != noErr) {
+            if (!soundErrorReported) {
+                Alert(kAlertSoundError, NULL);
+                soundErrorReported = true;
+            }
+        } else {
+            soundErrorReported = false;
         }
     }
 }
@@ -283,6 +319,9 @@ int main(void)
     CreateDiagWindow();
     EventLoop();
 
+    if (MacSound_Shutdown() != noErr) {
+        Alert(kAlertSoundError, NULL);
+    }
     ResFiles_CloseAll();
     return 0;
 }

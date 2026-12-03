@@ -79,7 +79,9 @@ endif()
 set(DIGGER_SOURCES
     src/main.c
     src/platform/mac/mac_env.c
+    src/platform/mac/mac_sound.c
     src/platform/mac/mac_resfiles.c
+    src/platform/mac/sound_test.c
     src/platform/mac/sprite_viewer.c
 )
 

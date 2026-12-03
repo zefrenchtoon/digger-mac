@@ -18,9 +18,11 @@ Development follows the step-by-step plan described in
 [docs/PLAN.md](docs/PLAN.md): build bootstrap, sprites, sounds, levels and
 finally the game engine. Sprite, font, and title-screen resources are
 generated for both display modes. Sound effects and music sequences are
-stored in the separate sound resource file. The diagnostic window remains the
-launch screen; choose **Graphics > Sprite Viewer** to browse the sprites.
-Use Left/Right to change sprites and Up/Down to switch scale variants.
+stored in the separate sound resource file. The diagnostic window remains
+the launch screen. Choose **Graphics > Sprite Viewer** to browse the sprites,
+or **Sound > Sound Test** to audition effects and music. In the sound test,
+Left/Right selects effects, Up/Down selects music, Space plays an effect, M
+plays music, and S stops playback.
 
 ## Distribution layout
 
@@ -93,7 +95,8 @@ cmake --build build-retro68
 When Python 3 is available, CMake regenerates the graphics and sound Rez
 sources from `spec/digsrc`. Committed generated sources in `res/generated/`
 are used if Python 3 is unavailable. The converters use only the Python
-standard library. The sprite viewer has been validated in both emulators.
+standard library. The sprite viewer has been validated in both emulators;
+Sound Manager playback still needs emulator testing.
 
 To regenerate the resources and preview sheets manually:
 

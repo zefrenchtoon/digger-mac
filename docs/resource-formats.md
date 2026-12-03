@@ -200,9 +200,16 @@ Music and the level-complete jingle use `DSEQ` resources at IDs 128-131. The
 | 20 | decay rate | Original music envelope value |
 | 22 | release rate | Original music envelope value |
 
-Each six-byte note record contains a 16-bit timer period, duration in sound
-ticks, and note width in ticks. Note width marks when the release stage starts.
-Bonus, background, and death music use their original duration scales (3, 6,
-and 10 ticks per source unit) and note-width rules; the level-complete sequence
-uses 20 ticks per note with no music envelope. The first three sequences loop;
-the level-complete jingle does not.
+Each eight-byte note record contains a 16-bit timer period, duration in sound
+ticks, note width in ticks, the nearest MIDI note, and one reserved byte. MIDI
+note 255 marks the `0x7d00` timer period, which is a rest. Note width marks
+when the release stage starts. Bonus, background, and death music use their
+original duration scales (3, 6, and 10 ticks per source unit) and note-width
+rules; the level-complete sequence uses 20 ticks per note with no music
+envelope. The first three sequences loop; the level-complete jingle does not.
+
+The Sound Manager backend uses the MIDI value to play notes on `noteSynth` and
+converts sound ticks to the synth's half-millisecond duration units. It maps
+the original per-tick volume envelope to a per-note amplitude. Effects use a
+separate `sampledSynth` channel. **Sound > Sound Test** provides an interactive
+resource check.

@@ -85,7 +85,7 @@ Status values: `done`, `in progress`, `pending`, `deferred`.
 |---|---|---|
 | 2.1 | Study `sound.c` and `newsnd.c`, list effects and music | done |
 | 2.2 | `tools/snd2rez.py`: PC-speaker rendering to `'snd '`, music to note sequences, tests | done |
-| 2.3 | Sound Manager backend (effects channel and music synthesiser) with a MIDI-ready interface; sound test screen | pending |
+| 2.3 | Sound Manager backend (effects channel and music synthesiser) with a MIDI-ready interface; sound test screen | in progress |
 
 ### Phase 3: levels
 
@@ -147,3 +147,5 @@ Status values: `done`, `in progress`, `pending`, `deferred`.
   original source; offline conversion and Mac playback remain.
 - PC-speaker effects converted to Sound Manager sample resources; music
   sequences and tests generated from the original sound definitions.
+- Sound Manager effect and music playback, plus a keyboard-driven sound test,
+  implemented; emulator audio verification remains.
