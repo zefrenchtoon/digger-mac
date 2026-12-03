@@ -149,3 +149,5 @@ Status values: `done`, `in progress`, `pending`, `deferred`.
   sequences and tests generated from the original sound definitions.
 - Sound Manager effect and music playback, plus a keyboard-driven sound test,
   implemented; emulator audio verification remains.
+- Optional audio diagnostic disk traces Sound Manager calls on screen to
+  investigate the effect crash and music freeze reported on System 6.0.5.

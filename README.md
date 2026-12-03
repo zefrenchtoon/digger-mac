@@ -142,6 +142,28 @@ flowchart LR
 Mount `DiggerMac.dsk` in the emulator, copy the folder content to the
 startup disk if needed, then launch `Digger`.
 
+### Audio diagnostic disk
+
+Run `.\build.ps1 -AudioDiagnostics` in PowerShell or
+`./build.sh --audio-diagnostics` in Bash to produce
+`build-audio-diag/DiggerMac-AudioDiag.dsk`, separate from the normal image.
+
+Boot Mini vMac with System 6.0.5, mount the diagnostic image, and launch
+`Digger` from the **Digger Audio Diag** volume. Open **Sound > Sound Test**
+and check that the window title is **Digger Audio Diagnostic**.
+
+1. Press Space to play **Firing**. If the system bombs, photograph or
+   transcribe the last visible trace lines and the error ID before restarting.
+2. Relaunch the app and press M to play **Bonus** without playing an effect
+   first. If the system freezes, capture the last visible trace lines.
+
+The newest entry is at the bottom. `...` means no return was recorded;
+`->` shows the returned error code (`0` means success, `-203` means the
+music queue is full). Brackets show the command number (`3` quiet,
+`4` flush, `40` note, `41` rest, `43` amplitude, `81` sample buffer),
+or the record size for `SndChannelStatus`. A crash after a successful
+return can occur during asynchronous processing.
+
 ## License
 
 Digger Remastered is Copyright (c) Andrew Jenner 1998-2004 and distributed

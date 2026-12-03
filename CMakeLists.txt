@@ -20,6 +20,7 @@ include(DiggerResources)
 
 set(DIGGER_CREATOR "DIGR")
 set(DIGGER_DISK_SIZE_KB 1440 CACHE STRING "Size of the distribution disk image in KiB")
+option(DIGGER_AUDIO_DIAGNOSTICS "Build the instrumented audio diagnostic disk" OFF)
 
 # ---------------------------------------------------------------------------
 # Generated asset resources
@@ -95,6 +96,15 @@ target_include_directories(Digger PRIVATE src)
 target_compile_options(Digger PRIVATE -Wall -Wno-pointer-sign -Os -ffunction-sections)
 set_target_properties(Digger PROPERTIES LINK_FLAGS "-Wl,-gc-sections")
 
+if(DIGGER_AUDIO_DIAGNOSTICS)
+    target_compile_definitions(Digger PRIVATE DIGGER_AUDIO_DIAGNOSTICS)
+    set(digger_disk_name "DiggerMac-AudioDiag.dsk")
+    set(digger_volume_name "Digger Audio Diag")
+else()
+    set(digger_disk_name "DiggerMac.dsk")
+    set(digger_volume_name "Digger")
+endif()
+
 # ---------------------------------------------------------------------------
 # External resource files
 # ---------------------------------------------------------------------------
@@ -120,8 +130,8 @@ digger_add_resource_file(DiggerLevels
 # ---------------------------------------------------------------------------
 
 digger_add_disk_image(DiggerDisk
-    OUTPUT "DiggerMac.dsk"
-    VOLUME "Digger"
+    OUTPUT "${digger_disk_name}"
+    VOLUME "${digger_volume_name}"
     SIZE_KB ${DIGGER_DISK_SIZE_KB}
     FILES
         "${CMAKE_CURRENT_BINARY_DIR}/Digger.bin"                "Digger"

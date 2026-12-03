@@ -10,6 +10,18 @@
 #include <Sound.h>
 #include <string.h>
 
+#ifdef DIGGER_AUDIO_DIAGNOSTICS
+#include "sound_test.h"
+
+#define TRACE_SOUND_CALL(result, operation, detail, call) do { \
+    SoundTest_TraceCall((operation), (detail));                \
+    (result) = (call);                                        \
+    SoundTest_TraceReturn(result);                            \
+} while (0)
+#else
+#define TRACE_SOUND_CALL(result, operation, detail, call) ((result) = (call))
+#endif
+
 enum {
     kDSEQResourceBase = 128,
     kDSEQHeaderSize = 24,
@@ -324,10 +336,10 @@ static OSErr QueueMusicCommands(void)
 
         while (gPendingMusicIndex < gPendingMusicCount &&
                queued < kMaxMusicCommandsPerUpdate) {
-            error = SndDoCommand(
-                gMusicChannel,
-                &gPendingMusicCommands[gPendingMusicIndex],
-                true);
+            SndCommand *command = &gPendingMusicCommands[gPendingMusicIndex];
+
+            TRACE_SOUND_CALL(error, "Music SndDoCommand", command->cmd,
+                             SndDoCommand(gMusicChannel, command, true));
             if (error == queueFull) {
                 return noErr;
             }
@@ -414,7 +426,8 @@ OSErr MacSound_PlayEffect(short resourceId)
 
     SetCommand(&command, bufferCmd, 0,
                (long)(Ptr)(*resource + soundHeaderOffset));
-    error = SndDoImmediate(gEffectsChannel, &command);
+    TRACE_SOUND_CALL(error, "Effect SndDoImmediate", command.cmd,
+                     SndDoImmediate(gEffectsChannel, &command));
     if (error != noErr) {
         ReleaseHandle(&resource);
         return error;
@@ -486,12 +499,14 @@ OSErr MacSound_StopEffects(void)
         return noErr;
     }
     SetCommand(&command, quietCmd, 0, 0);
-    error = SndDoImmediate(gEffectsChannel, &command);
+    TRACE_SOUND_CALL(error, "Effect SndDoImmediate", command.cmd,
+                     SndDoImmediate(gEffectsChannel, &command));
     if (error != noErr) {
         return error;
     }
     SetCommand(&command, flushCmd, 0, 0);
-    error = SndDoImmediate(gEffectsChannel, &command);
+    TRACE_SOUND_CALL(error, "Effect SndDoImmediate", command.cmd,
+                     SndDoImmediate(gEffectsChannel, &command));
     if (error != noErr) {
         return error;
     }
@@ -508,12 +523,14 @@ OSErr MacSound_StopMusic(void)
         return noErr;
     }
     SetCommand(&command, quietCmd, 0, 0);
-    error = SndDoImmediate(gMusicChannel, &command);
+    TRACE_SOUND_CALL(error, "Music SndDoImmediate", command.cmd,
+                     SndDoImmediate(gMusicChannel, &command));
     if (error != noErr) {
         return error;
     }
     SetCommand(&command, flushCmd, 0, 0);
-    error = SndDoImmediate(gMusicChannel, &command);
+    TRACE_SOUND_CALL(error, "Music SndDoImmediate", command.cmd,
+                     SndDoImmediate(gMusicChannel, &command));
     if (error != noErr) {
         return error;
     }
@@ -547,8 +564,9 @@ OSErr MacSound_Update(void)
         SCStatus status;
 
         memset(&status, 0, sizeof(status));
-        error = SndChannelStatus(
-            gEffectsChannel, (short)sizeof(status), &status);
+        TRACE_SOUND_CALL(error, "Effect SndChannelStatus", sizeof(status),
+                         SndChannelStatus(gEffectsChannel,
+                                          (short)sizeof(status), &status));
         if (error != noErr) {
             return error;
         }
