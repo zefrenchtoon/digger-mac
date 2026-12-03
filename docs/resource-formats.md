@@ -117,3 +117,29 @@ The color graphics file has a standard QuickDraw `clut` resource with ID 128
 and 16 entries. Its payload is the standard `ColorTable` layout: a 32-bit
 seed, 16-bit flags, 16-bit entry count minus one, then 16 `ColorSpec` records.
 Each record contains a 16-bit palette index and three 16-bit RGB components.
+
+## Sound source inventory
+
+`spec/digsrc/sounds.txt` names the game's sound events. `sound.c` implements
+their timing and music sequences; `newsnd.c` and `newsnd2.c` translate the
+speaker timer state into digital samples.
+
+| Sound | Source routine or sequence | Playback |
+|---|---|---|
+| Background music | `backgjingle[]`, `music(1)` | Looping note sequence |
+| Bonus music | `bonusjingle[]`, `music(0)` | Looping note sequence |
+| Death music | `dirge[]`, `music(2)` | Looping note sequence |
+| Level-complete jingle | `newlevjingle[]`, `soundlevdone()` | One-shot sequence |
+| Firing and explosion | `soundfire()` / `soundexplode()` | Per-fireball effects |
+| Emerald sounds | `soundem()` / `soundemerald()` | One-shot and eight pitches |
+| Bag wobble and fall | `soundwobble()` / `soundfall()` | Repeating effects |
+| Bag breaking and gold | `soundbreak()` / `soundgold()` | One-shot effects |
+| Bonus start and end | `soundbonus()` | Repeating effect |
+| Monster eaten | `soundeatm()` | One-shot effect |
+| Extra life | `sound1up()` | One-shot effect |
+| Digger dying | `soundddie()` | One-shot effect |
+
+The sound interrupt updates the timer state at approximately 72.8 Hz. The
+speaker emulation is driven by timer periods and effect envelopes rather than
+recorded source audio. The conversion stage must preserve these event timings;
+music remains represented as note sequences for runtime synthesis.

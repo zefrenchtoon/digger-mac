@@ -83,7 +83,7 @@ Status values: `done`, `in progress`, `pending`, `deferred`.
 
 | # | Step | Status |
 |---|---|---|
-| 2.1 | Study `sound.c` and `newsnd.c`, list effects and music | pending |
+| 2.1 | Study `sound.c` and `newsnd.c`, list effects and music | done |
 | 2.2 | `tools/snd2rez.py`: PC-speaker rendering to `'snd '`, music to note sequences, tests | pending |
 | 2.3 | Sound Manager backend (effects channel and music synthesiser) with a MIDI-ready interface; sound test screen | pending |
 
@@ -143,3 +143,5 @@ Status values: `done`, `in progress`, `pending`, `deferred`.
   resources, with source metadata documentation and preview sheets.
 - Graphics > Sprite Viewer added for browsing all 107 sprites and scale
   variants; emulator verification remains.
+- Sound effects, music tracks, and playback routines inventoried from the
+  original source; offline conversion and Mac playback remain.
