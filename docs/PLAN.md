@@ -9,7 +9,7 @@ Mac OS application. A single 68000 executable runs on:
 
 | Target | CPU | Display | QuickDraw | System |
 |---|---|---|---|---|
-| Macintosh SE | 68000 | 512x342, 1-bit | Classic | 6.0.8 |
+| Macintosh SE | 68000 | 512x342, 1-bit | Classic | 6.0.5 |
 | Macintosh IIsi | 68030 | 640x480, 8-bit | Color | 7.x |
 
 Assets are stored in separate resource files next to the application, in the
@@ -21,7 +21,7 @@ same spirit as Crystal Quest (`spec/crystalquest_2_2_5m`).
 |---|---|
 | Executable | One 68000 binary `Digger`, creator `DIGR`. Color QuickDraw detected with `SysEnvirons`. |
 | Resource files | `Digger Sounds` (`DSND`), `Digger B&W Graphics` (`DGBW`), `Digger Color Graphics` (`DGCL`), `Digger Levels` (`DLVL`). Each holds `'DFMT'` 128 (format version) and `'STR '` 128 (description). |
-| Minimum system | System 6.0.8; only Toolbox calls available on System 6 or guarded by trap checks. |
+| Minimum system | System 6.0.5; only Toolbox calls available on System 6.0.5 or guarded by trap checks. |
 | SE display | 512x342. Scale x1.5 (480x300) by default, x1 selectable. |
 | IIsi display | 640x480. Scale x2 (640x400) by default, x1 selectable. |
 | Window mode | Fullscreen by default, command to switch to a window. |
@@ -32,7 +32,7 @@ same spirit as Crystal Quest (`spec/crystalquest_2_2_5m`).
 | Game scope | 1 player and 2 players alternating, saved high scores, options (scale, window mode, sound, keys). |
 | Deferred | DRF recording and playback, gauntlet mode, simultaneous 2 players, MIDI output. |
 | Build | Docker image `ghcr.io/autc04/retro68`, `build.sh` and `build.ps1`. |
-| Testing | Mini vMac (SE, System 6.0.8) and Basilisk II (System 7.1, 256 colours). |
+| Testing | Mini vMac (SE, System 6.0.5) and Basilisk II (System 7.1, 256 colours). |
 | Language | English for documentation, code and commits (Conventional Commits). |
 
 ## Architecture overview
@@ -118,7 +118,7 @@ Status values: `done`, `in progress`, `pending`, `deferred`.
   with masks into an offscreen buffer and copy only dirty rectangles.
 - GWorlds require 32-bit QuickDraw; fall back to a manual `CGrafPort` and
   `PixMap` when it is missing.
-- The Sound Manager in System 6.0.8 is limited: keep effects short and use a
+- The Sound Manager in System 6.0.5 is limited: keep effects short and use a
   single channel with priorities mirroring the original game.
 - Resource files are opened with `OpenRFPerm` from the default directory set
   by the Finder at launch.
@@ -133,3 +133,4 @@ Status values: `done`, `in progress`, `pending`, `deferred`.
 - HFS disk image `DiggerMac.dsk` holding the application and resource files.
 - Skeleton application detecting the machine and reporting the state of each
   resource file.
+- Minimum system lowered to System 6.0.5.

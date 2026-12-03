@@ -3,7 +3,7 @@
  * Host machine detection.
  *
  * SysEnvirons is used instead of Gestalt because it is available on every
- * System from 4.1 onwards, which covers the Macintosh SE running 6.0.8.
+ * System from 4.1 onwards, which covers the Macintosh SE running 6.0.5.
  */
 
 #include "mac_env.h"

@@ -6,7 +6,7 @@ A single 68000 application runs on both:
 
 | Machine | CPU | Display | QuickDraw | System |
 |---|---|---|---|---|
-| Macintosh SE | 68000 | 512x342, black and white | Classic | 6.0.8 or later |
+| Macintosh SE | 68000 | 512x342, black and white | Classic | 6.0.5 or later |
 | Macintosh IIsi | 68030 | 640x480, 256 colours | Color | 7.x |
 
 Color QuickDraw is detected at launch and the matching graphics file is
@@ -106,7 +106,7 @@ flowchart LR
 ## Testing
 
 - Macintosh SE: [Mini vMac](https://www.gryphel.com/c/minivmac/) with
-  System 6.0.8.
+  System 6.0.5.
 - Macintosh IIsi: [Basilisk II](https://basilisk.cebix.net/) with
   System 7.1 in 256 colours.
 

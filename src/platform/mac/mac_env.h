@@ -10,7 +10,7 @@
 
 typedef struct MacEnv {
     short   machineType;     /* SysEnvirons machine type (env*) */
-    short   systemVersion;   /* BCD, e.g. 0x0608 for System 6.0.8 */
+    short   systemVersion;   /* BCD, e.g. 0x0605 for System 6.0.5 */
     short   processor;       /* SysEnvirons processor code (env68000...) */
     Boolean hasColorQD;      /* Color QuickDraw present */
     Boolean hasWaitNextEvent;
