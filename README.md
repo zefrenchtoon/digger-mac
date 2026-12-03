@@ -16,8 +16,10 @@ loaded.
 
 Development follows the step-by-step plan described in
 [docs/PLAN.md](docs/PLAN.md): build bootstrap, sprites, sounds, levels and
-finally the game engine. The application currently opens a diagnostic window
-showing the detected machine and the state of each resource file.
+finally the game engine. The sprite, font, and title-screen resources are
+generated for both display modes. The diagnostic window remains the launch
+screen; choose **Graphics > Sprite Viewer** to browse the sprite resources.
+Use Left/Right to change sprites and Up/Down to switch scale variants.
 
 ## Distribution layout
 
@@ -44,10 +46,12 @@ cmake/              CMake helpers (resource files, disk image)
 docs/               Plan, architecture and format documentation
 res/app/            Application resources (menus, alerts, version)
 res/files/          Sources of the external resource files
+res/generated/      Committed generated graphics resources (fallback)
 src/                C sources
   common/           Definitions shared by every layer
   platform/mac/     Macintosh Toolbox layer
-tools/              Asset conversion scripts (Python 3, from phase 1)
+tools/              Asset conversion scripts (Python 3)
+tests/              Asset conversion tests
 spec/               Reference material (original DOS sources, examples)
 ```
 
@@ -85,6 +89,25 @@ cmake -S . -B build-retro68 \
 cmake --build build-retro68
 ```
 
+When Python 3 is available, CMake regenerates the graphics Rez sources from
+`spec/digsrc`. Committed generated sources in `res/generated/` are used if
+Python 3 is unavailable. The converter uses only the Python standard library.
+The sprite viewer has been compiled but still needs validation in both
+emulators.
+
+To regenerate the resources and preview sheets manually:
+
+```bash
+python tools/spr2rez.py
+```
+
+Preview sheets are written to `build/sprite-previews/`. Run the converter
+tests with:
+
+```bash
+python -m unittest discover -s tests
+```
+
 ### Build outputs
 
 | File | Description |
@@ -97,6 +120,8 @@ cmake --build build-retro68
 flowchart LR
     C[src/*.c] --> GCC[m68k gcc] --> APP[Digger.bin]
     R1[res/app/*.r] --> REZ1[Rez] --> APP
+    GEN[tools/spr2rez.py] -->|generated .r| GRES[generated/*.r]
+    GRES --> REZ2
     R2[res/files/*.r] --> REZ2[Rez] --> RES[Digger *.bin]
     APP --> HFS[hfsutils]
     RES --> HFS

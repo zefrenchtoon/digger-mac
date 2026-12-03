@@ -20,15 +20,19 @@
 
 #include "platform/mac/mac_env.h"
 #include "platform/mac/mac_resfiles.h"
+#include "platform/mac/sprite_viewer.h"
 
 enum {
     kMenuBarID = 128,
     kMenuApple = 128,
     kMenuFile  = 129,
+    kMenuGraphics = 130,
     kItemAbout = 1,
     kItemQuit  = 1,
+    kItemSpriteViewer = 1,
     kAlertAbout = 128,
-    kAlertMissingFiles = 129
+    kAlertMissingFiles = 129,
+    kAlertViewerError = 130
 };
 
 #define DIAG_WINDOW_WIDTH  400
@@ -174,6 +178,11 @@ static void DoMenuCommand(long menuResult)
         }
     } else if (menuID == kMenuFile && item == kItemQuit) {
         gQuit = true;
+    } else if (menuID == kMenuGraphics && item == kItemSpriteViewer) {
+        if (!SpriteViewer_Open(MacEnv_WantsColor(&gEnv),
+                               gEnv.screenWidth, gEnv.screenHeight)) {
+            Alert(kAlertViewerError, NULL);
+        }
     }
     HiliteMenu(0);
 }
@@ -197,7 +206,11 @@ static void HandleMouseDown(EventRecord *event)
     }
     case inGoAway:
         if (TrackGoAway(window, event->where)) {
-            gQuit = true;
+            if (window == gDiagWindow) {
+                gQuit = true;
+            } else {
+                SpriteViewer_Close(window);
+            }
         }
         break;
     case inContent:
@@ -216,6 +229,9 @@ static void HandleEvent(EventRecord *event)
         break;
     case keyDown:
     case autoKey:
+        if (SpriteViewer_HandleKey(event)) {
+            break;
+        }
         if (event->modifiers & cmdKey) {
             DoMenuCommand(MenuKey((char)(event->message & charCodeMask)));
         }
@@ -226,6 +242,8 @@ static void HandleEvent(EventRecord *event)
         if (window == gDiagWindow) {
             SetPort(window);
             DrawDiagnostics();
+        } else if (window == SpriteViewer_GetWindow()) {
+            SpriteViewer_Draw(window);
         }
         EndUpdate(window);
         break;

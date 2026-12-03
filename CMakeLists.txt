@@ -22,6 +22,44 @@ set(DIGGER_CREATOR "DIGR")
 set(DIGGER_DISK_SIZE_KB 1440 CACHE STRING "Size of the distribution disk image in KiB")
 
 # ---------------------------------------------------------------------------
+# Generated sprite resources
+# ---------------------------------------------------------------------------
+
+find_package(Python3 COMPONENTS Interpreter QUIET)
+if(Python3_Interpreter_FOUND)
+    set(_sprite_resource_dir "${CMAKE_CURRENT_BINARY_DIR}/generated")
+    set(_digger_graphics_bw_r "${_sprite_resource_dir}/graphics_bw_sprites.r")
+    set(_digger_graphics_color_r "${_sprite_resource_dir}/graphics_color_sprites.r")
+
+    add_custom_command(
+        OUTPUT "${_digger_graphics_bw_r}" "${_digger_graphics_color_r}"
+        COMMAND ${CMAKE_COMMAND} -E make_directory "${_sprite_resource_dir}"
+        COMMAND ${Python3_EXECUTABLE} "${PROJECT_SOURCE_DIR}/tools/spr2rez.py"
+                --spec "${PROJECT_SOURCE_DIR}/spec/digsrc"
+                --bw-output "${_digger_graphics_bw_r}"
+                --color-output "${_digger_graphics_color_r}"
+                --preview-dir "${CMAKE_CURRENT_BINARY_DIR}/sprite-previews"
+        DEPENDS
+            "${PROJECT_SOURCE_DIR}/tools/spr2rez.py"
+            "${PROJECT_SOURCE_DIR}/spec/digsrc/mkg.c"
+            "${PROJECT_SOURCE_DIR}/spec/digsrc/cga.spr"
+            "${PROJECT_SOURCE_DIR}/spec/digsrc/vga.spr"
+            "${PROJECT_SOURCE_DIR}/spec/digsrc/cgatext.spr"
+            "${PROJECT_SOURCE_DIR}/spec/digsrc/vgatext.spr"
+            "${PROJECT_SOURCE_DIR}/spec/digsrc/ctitle.bmp"
+            "${PROJECT_SOURCE_DIR}/spec/digsrc/vtitle.bmp"
+        COMMENT "Generating Digger sprite resources"
+        VERBATIM)
+else()
+    set(_digger_graphics_bw_r
+        "${PROJECT_SOURCE_DIR}/res/generated/graphics_bw_sprites.r")
+    set(_digger_graphics_color_r
+        "${PROJECT_SOURCE_DIR}/res/generated/graphics_color_sprites.r")
+    message(STATUS
+        "Python 3 not found; using committed generated sprite resources")
+endif()
+
+# ---------------------------------------------------------------------------
 # Application
 # ---------------------------------------------------------------------------
 
@@ -29,6 +67,7 @@ set(DIGGER_SOURCES
     src/main.c
     src/platform/mac/mac_env.c
     src/platform/mac/mac_resfiles.c
+    src/platform/mac/sprite_viewer.c
 )
 
 add_application(Digger
@@ -51,11 +90,11 @@ digger_add_resource_file(DiggerSounds
 
 digger_add_resource_file(DiggerGraphicsBW
     OUTPUT "Digger BW Graphics.bin" TYPE DGBW CREATOR "${DIGGER_CREATOR}"
-    SOURCES res/files/graphics_bw.r)
+    SOURCES res/files/graphics_bw.r "${_digger_graphics_bw_r}")
 
 digger_add_resource_file(DiggerGraphicsColor
     OUTPUT "Digger Color Graphics.bin" TYPE DGCL CREATOR "${DIGGER_CREATOR}"
-    SOURCES res/files/graphics_color.r)
+    SOURCES res/files/graphics_color.r "${_digger_graphics_color_r}")
 
 digger_add_resource_file(DiggerLevels
     OUTPUT "Digger Levels.bin" TYPE DLVL CREATOR "${DIGGER_CREATOR}"

@@ -9,7 +9,7 @@
 #include "Processes.r"
 
 resource 'MBAR' (128) {
-    { 128, 129 }
+    { 128, 129, 130 }
 };
 
 resource 'MENU' (128) {
@@ -24,6 +24,13 @@ resource 'MENU' (129) {
     129, textMenuProc, allEnabled, enabled, "File",
     {
         "Quit", noIcon, "Q", noMark, plain
+    }
+};
+
+resource 'MENU' (130) {
+    130, textMenuProc, allEnabled, enabled, "Graphics",
+    {
+        "Sprite Viewer", noIcon, "V", noMark, plain
     }
 };
 
@@ -74,6 +81,29 @@ resource 'DITL' (129) {
             "Some Digger resource files are missing or have an "
             "incompatible version. Keep them in the same folder "
             "as the application." }
+    }
+};
+
+resource 'ALRT' (130) {
+    { 60, 60, 180, 400 },
+    130,
+    {
+        OK, visible, sound1,
+        OK, visible, sound1,
+        OK, visible, sound1,
+        OK, visible, sound1
+    },
+    centerMainScreen
+};
+
+resource 'DITL' (130) {
+    {
+        { 85, 250, 105, 320 },
+        Button { enabled, "OK" };
+
+        { 10, 20, 75, 320 },
+        StaticText { disabled,
+            "The sprite viewer could not be opened." }
     }
 };
 
