@@ -101,8 +101,8 @@ Reproduced on a Macintosh SE running System 6.0.5 in Snow through
 | Symptom | Evidence | Lead |
 |---|---|---|
 | Effect playback ends with system error ID 12 | `bufferCmd` starts the sound; the following `SndChannelStatus` call in `MacSound_Update` never returns | `SndChannelStatus` was removed and the sample handle remains locked until the channel is quiet and flushed. The user confirmed effects now play in Snow |
-| Music freezes the system after a few seconds | Buffered trace ends at `Music SndDoCommand [3] ...`; this is the queued `quietCmd` after a timed note | Per-note `quietCmd` enqueue removed; retest in Snow. Review queue-full handling if the freeze persists |
-| Music plays faster than the original | A short Background note should last about 179 ms | Measure an isolated note in Snow; check the `noteCmd` duration unit on System 6 |
+| Music freezes the system after a few seconds | Buffered traces ended inside queued `quietCmd`, then queued `ampCmd` | Music now uses a `TickCount` scheduler and immediate frequency, amplitude and quiet commands instead of the Sound Manager command queue; retest in Snow |
+| Music plays faster than the original | A short Background note should last about 179 ms | Measure an isolated note in Snow against the expected duration and adjust the tick conversion if needed |
 
 ### Phase 3: levels
 
@@ -137,6 +137,8 @@ Reproduced on a Macintosh SE running System 6.0.5 in Snow through
   `PixMap` when it is missing.
 - The Sound Manager in System 6.0.5 is limited: keep effects short and use a
   single channel with priorities mirroring the original game.
+- Music playback uses a `TickCount` scheduler and immediate Sound Manager
+  commands; `quietCmd` and `flushCmd` are issued with `SndDoImmediate`.
 - The color VGA source is 2x the logical 320x200 canvas; its x1 resources are
   sampled to 320x200 and x2 resources retain the native 640x400 pixels.
 - For B&W sprites, source palette values are converted to black coverage with
@@ -175,5 +177,6 @@ Reproduced on a Macintosh SE running System 6.0.5 in Snow through
   under System 6.0.5 in Snow.
 - Audio diagnostic traces are buffered and refreshed periodically instead of
   redrawing after every Sound Manager call.
-- The diagnostic trace captured a non-returning queued `quietCmd`; music notes
-  now rely on their timed `noteCmd` duration instead of enqueuing `quietCmd`.
+- The diagnostic trace captured non-returning queued music commands. Music
+  now advances on the system tick clock using immediate Sound Manager
+  commands, avoiding asynchronous queue saturation.

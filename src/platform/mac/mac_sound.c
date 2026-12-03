@@ -6,6 +6,7 @@
 #include "mac_sound.h"
 
 #include <Memory.h>
+#include <OSUtils.h>
 #include <Resources.h>
 #include <Sound.h>
 
@@ -34,14 +35,13 @@ enum {
     kSoundHeaderSize = 22,
     kSoundDataOffsetFlag = 0x8000,
     kMaxDSEQDurationTicks = 1000,
-    kMaxMusicCommandsPerUpdate = 16,
     kMusicInitialVolume = 8,
     kMusicMaximumVolume = 50
 };
 
 #define DSEQ_TIMER_CLOCK_HZ 0x1234DDUL
 #define DSEQ_TICK_DIVISOR 0x4000UL
-#define DSEQ_HALF_MS_PER_TICK_NUMERATOR (2000UL * DSEQ_TICK_DIVISOR)
+#define DSEQ_MAC_TICKS_NUMERATOR (60UL * DSEQ_TICK_DIVISOR)
 
 typedef struct DSEQEnvelope {
     unsigned short maximum;
@@ -63,12 +63,11 @@ static Boolean gMusicLoops;
 static short gMusicSequenceId;
 static unsigned short gMusicNoteCount;
 static unsigned short gMusicNoteIndex;
-static unsigned long gMusicHalfMsRemainder;
+static unsigned long gMusicTickRemainder;
+static unsigned long gMusicNextTick;
+static Boolean gMusicNotePlaying;
 static short gMusicVolume = kMusicInitialVolume;
 static DSEQEnvelope gMusicEnvelope;
-static SndCommand gPendingMusicCommands[2];
-static short gPendingMusicCount;
-static short gPendingMusicIndex;
 
 static unsigned short ReadBE16(const unsigned char *data)
 {
@@ -252,33 +251,41 @@ static unsigned short MusicNoteAverageVolume(
     return (unsigned short)((totalVolume + tickCount / 2) / tickCount);
 }
 
-static short MusicDurationHalfMilliseconds(unsigned short duration)
+static unsigned short MusicDurationTicks(unsigned short duration)
 {
-    unsigned long total = 0;
-    unsigned short ticks = (unsigned short)(duration + 1);
+    unsigned long sourceTicks = (unsigned long)duration + 1;
+    unsigned long numerator =
+        sourceTicks * DSEQ_MAC_TICKS_NUMERATOR + gMusicTickRemainder;
+    unsigned long macTicks = numerator / DSEQ_TIMER_CLOCK_HZ;
 
-    while (ticks-- > 0) {
-        unsigned long numerator =
-            DSEQ_HALF_MS_PER_TICK_NUMERATOR + gMusicHalfMsRemainder;
-        total += numerator / DSEQ_TIMER_CLOCK_HZ;
-        gMusicHalfMsRemainder = numerator % DSEQ_TIMER_CLOCK_HZ;
+    gMusicTickRemainder = numerator % DSEQ_TIMER_CLOCK_HZ;
+    if (macTicks == 0) {
+        macTicks = 1;
     }
-    return (short)total;
+    return (unsigned short)macTicks;
 }
 
-static OSErr PrepareMusicCommands(void)
+static OSErr DoMusicImmediate(SndCommand *command)
+{
+    OSErr error;
+
+    TRACE_SOUND_CALL(error, "Music SndDoImmediate", command->cmd,
+                     SndDoImmediate(gMusicChannel, command));
+    return error;
+}
+
+static OSErr StartNextMusicNote(void)
 {
     const unsigned char *data;
     const unsigned char *note;
     unsigned short duration;
     unsigned short noteWidth;
     unsigned short volume;
+    unsigned short durationTicks;
     unsigned char midiNote;
-    short durationHalfMilliseconds;
+    SndCommand command;
+    OSErr error;
 
-    if (!gMusicActive || gPendingMusicCount != 0) {
-        return noErr;
-    }
     if (gMusicNoteIndex == gMusicNoteCount) {
         if (gMusicLoops) {
             gMusicNoteIndex = 0;
@@ -296,63 +303,27 @@ static OSErr PrepareMusicCommands(void)
     duration = ReadBE16(note + 2);
     noteWidth = ReadBE16(note + 4);
     midiNote = note[6];
-    durationHalfMilliseconds =
-        MusicDurationHalfMilliseconds(duration);
+    durationTicks = MusicDurationTicks(duration);
     volume = MusicNoteAverageVolume(duration, noteWidth);
-    if (durationHalfMilliseconds <= 0 ||
-        durationHalfMilliseconds > 0x7FFF) {
-        return badFormat;
-    }
 
-    if (midiNote == kDSEQRestNote) {
-        SetCommand(&gPendingMusicCommands[0], restCmd,
-                   durationHalfMilliseconds, 0);
-        gPendingMusicCount = 1;
-    } else {
-        SetCommand(&gPendingMusicCommands[0], ampCmd,
-                   (short)(volume * 5), 0);
-        SetCommand(&gPendingMusicCommands[1], noteCmd,
-                   durationHalfMilliseconds, midiNote);
-        gPendingMusicCount = 2;
-    }
-    gPendingMusicIndex = 0;
-    return noErr;
-}
-
-static OSErr QueueMusicCommands(void)
-{
-    short queued = 0;
-
-    while (gMusicActive && queued < kMaxMusicCommandsPerUpdate) {
-        OSErr error = PrepareMusicCommands();
-
+    if (midiNote != kDSEQRestNote) {
+        SetCommand(&command, ampCmd, (short)(volume * 5), 0);
+        error = DoMusicImmediate(&command);
         if (error != noErr) {
             return error;
         }
-        if (!gMusicActive) {
-            break;
-        }
 
-        while (gPendingMusicIndex < gPendingMusicCount &&
-               queued < kMaxMusicCommandsPerUpdate) {
-            SndCommand *command = &gPendingMusicCommands[gPendingMusicIndex];
-
-            TRACE_SOUND_CALL(error, "Music SndDoCommand", command->cmd,
-                             SndDoCommand(gMusicChannel, command, true));
-            if (error == queueFull) {
-                return noErr;
-            }
-            if (error != noErr) {
-                return error;
-            }
-            gPendingMusicIndex++;
-            queued++;
+        SetCommand(&command, freqCmd, 0, midiNote);
+        error = DoMusicImmediate(&command);
+        if (error != noErr) {
+            return error;
         }
-        if (gPendingMusicIndex == gPendingMusicCount) {
-            gPendingMusicCount = 0;
-            gPendingMusicIndex = 0;
-        }
+        gMusicNotePlaying = true;
+    } else {
+        gMusicNotePlaying = false;
     }
+
+    gMusicNextTick += durationTicks;
     return noErr;
 }
 
@@ -393,6 +364,7 @@ OSErr MacSound_Initialize(short soundRefNum)
     }
 
     gMusicVolume = kMusicInitialVolume;
+    gMusicNotePlaying = false;
     gInitialized = true;
     return noErr;
 }
@@ -470,23 +442,28 @@ OSErr MacSound_PlayMusic(short resourceId)
     gMusicLoops = (ReadBE16(data + 12) & kDSEQFlagLoop) != 0;
     gMusicNoteCount = ReadBE16(data + 10);
     gMusicNoteIndex = 0;
-    gMusicHalfMsRemainder = 0;
+    gMusicTickRemainder = 0;
+    gMusicNextTick = TickCount();
+    gMusicNotePlaying = false;
     gMusicEnvelope.maximum = ReadBE16(data + 14);
     gMusicEnvelope.attack = ReadBE16(data + 16);
     gMusicEnvelope.sustain = ReadBE16(data + 18);
     gMusicEnvelope.decay = ReadBE16(data + 20);
     gMusicEnvelope.release = ReadBE16(data + 22);
-    gPendingMusicCount = 0;
-    gPendingMusicIndex = 0;
     if (gMusicSequenceId == 3) {
         gMusicVolume = kMusicMaximumVolume;
     }
     gMusicActive = true;
-    error = QueueMusicCommands();
+    error = StartNextMusicNote();
     if (error != noErr) {
         MacSound_StopMusic();
     }
     return error;
+}
+
+Boolean MacSound_IsMusicActive(void)
+{
+    return gMusicActive;
 }
 
 OSErr MacSound_StopEffects(void)
@@ -535,10 +512,10 @@ OSErr MacSound_StopMusic(void)
     }
 
     gMusicActive = false;
-    gPendingMusicCount = 0;
-    gPendingMusicIndex = 0;
+    gMusicNotePlaying = false;
     gMusicNoteIndex = 0;
-    gMusicHalfMsRemainder = 0;
+    gMusicTickRemainder = 0;
+    gMusicNextTick = 0;
     ReleaseHandle(&gMusicResource);
     return noErr;
 }
@@ -553,17 +530,35 @@ OSErr MacSound_StopAll(void)
 
 OSErr MacSound_Update(void)
 {
+    unsigned long now;
     OSErr error;
 
     if (!gInitialized) {
         return noErr;
     }
 
-    error = QueueMusicCommands();
-    if (error != noErr) {
-        MacSound_StopMusic();
+    now = TickCount();
+    while (gMusicActive && (long)(now - gMusicNextTick) >= 0) {
+        if (gMusicNotePlaying) {
+            SndCommand command;
+
+            SetCommand(&command, quietCmd, 0, 0);
+            error = DoMusicImmediate(&command);
+            if (error != noErr) {
+                MacSound_StopMusic();
+                return error;
+            }
+            gMusicNotePlaying = false;
+        }
+
+        error = StartNextMusicNote();
+        if (error != noErr) {
+            MacSound_StopMusic();
+            return error;
+        }
+        now = TickCount();
     }
-    return error;
+    return noErr;
 }
 
 OSErr MacSound_Shutdown(void)

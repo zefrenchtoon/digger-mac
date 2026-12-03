@@ -286,7 +286,10 @@ static void EventLoop(void)
         OSErr soundError;
 
         if (gEnv.hasWaitNextEvent) {
-            gotEvent = WaitNextEvent(everyEvent, &event, 30, NULL);
+            unsigned long sleepTicks =
+                MacSound_IsMusicActive() ? 1UL : 30UL;
+
+            gotEvent = WaitNextEvent(everyEvent, &event, sleepTicks, NULL);
         } else {
             SystemTask();
             gotEvent = GetNextEvent(everyEvent, &event);

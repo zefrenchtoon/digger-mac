@@ -160,11 +160,10 @@ then launch `Digger` from the **Digger Audio Diag** volume. Open
 
 Trace entries are buffered in memory and redrawn at most every 30 ticks.
 The newest entry is at the bottom. `...` means no return was recorded;
-`->` shows the returned error code (`0` means success, `-203` means the
-music queue is full). Brackets show the command number (`3` quiet,
-`4` flush, `40` note, `41` rest, `43` amplitude, `81` sample buffer),
-or the record size for `SndChannelStatus`. A crash after a successful
-return can occur during asynchronous processing.
+`->` shows the returned error code (`0` means success). Brackets show the
+command number (`3` quiet, `4` flush, `42` frequency, `43` amplitude,
+`81` sample buffer). Effect samples play asynchronously, so a successful
+return does not mean playback has ended.
 
 ## License
 

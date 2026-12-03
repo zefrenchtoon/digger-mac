@@ -11,6 +11,7 @@
 OSErr MacSound_Initialize(short soundRefNum);
 OSErr MacSound_PlayEffect(short resourceId);
 OSErr MacSound_PlayMusic(short resourceId);
+Boolean MacSound_IsMusicActive(void);
 OSErr MacSound_StopEffects(void);
 OSErr MacSound_StopMusic(void);
 OSErr MacSound_StopAll(void);
