@@ -32,7 +32,7 @@ same spirit as Crystal Quest (`spec/crystalquest_2_2_5m`).
 | Game scope | 1 player and 2 players alternating, saved high scores, options (scale, window mode, sound, keys). |
 | Deferred | DRF recording and playback, gauntlet mode, simultaneous 2 players, MIDI output. |
 | Build | Docker image `ghcr.io/autc04/retro68`, `build.sh` and `build.ps1`. |
-| Testing | Mini vMac (SE, System 6.0.5) and Basilisk II (System 7.1, 256 colours). |
+| Testing | Macintosh SE with System 6.0.5 in Snow through Infinite Mac, and a 256-colour Macintosh II class machine with System 7.1. Mini vMac and Basilisk II remain alternatives. |
 | Language | English for documentation, code and commits (Conventional Commits). |
 
 ## Architecture overview
@@ -86,6 +86,23 @@ Status values: `done`, `in progress`, `pending`, `deferred`.
 | 2.1 | Study `sound.c` and `newsnd.c`, list effects and music | done |
 | 2.2 | `tools/snd2rez.py`: PC-speaker rendering to `'snd '`, music to note sequences, tests | done |
 | 2.3 | Sound Manager backend (effects channel and music synthesiser) with a MIDI-ready interface; sound test screen | in progress |
+| 2.4 | Optional audio diagnostic disk tracing Sound Manager calls | done |
+| 2.5 | Fix the System 6.0.5 effect crash (system error ID 12 after `SndChannelStatus`) | pending |
+| 2.6 | Buffer diagnostic traces in memory so tracing no longer alters music timing | pending |
+| 2.7 | Fix the System 6.0.5 music freeze | pending |
+| 2.8 | Match the original music tempo (playback is currently too fast) | pending |
+| 2.9 | Validate effects, stop, looping music and one-shot jingle on System 6.0.5 (Macintosh SE in Snow) and System 7 | pending |
+
+### Known audio issues on System 6.0.5
+
+Reproduced on a Macintosh SE running System 6.0.5 in Snow through
+[Infinite Mac](https://infinitemac.org); System 7 plays correctly.
+
+| Symptom | Evidence | Lead |
+|---|---|---|
+| Effect playback ends with system error ID 12 | `bufferCmd` starts the sound; the following `SndChannelStatus` call in `MacSound_Update` never returns | Skip `SndChannelStatus` on System 6; keep the current effect handle locked until it is replaced, stopped or the channel is disposed |
+| Music freezes the system after a few seconds | Not reproduced while tracing, since on-screen traces slow the music pump | Buffer traces in memory; review queued `quietCmd` and `queueFull` handling |
+| Music plays faster than the original | A short Background note should last about 179 ms | Measure an isolated note in Snow; check the `noteCmd` duration unit on System 6 |
 
 ### Phase 3: levels
 
@@ -151,3 +168,5 @@ Status values: `done`, `in progress`, `pending`, `deferred`.
   implemented; emulator audio verification remains.
 - Optional audio diagnostic disk traces Sound Manager calls on screen to
   investigate the effect crash and music freeze reported on System 6.0.5.
+- Diagnostic traces located the effect crash after `SndChannelStatus`; the
+  music freeze and the fast music tempo remain open on System 6.0.5.
