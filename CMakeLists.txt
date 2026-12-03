@@ -22,7 +22,7 @@ set(DIGGER_CREATOR "DIGR")
 set(DIGGER_DISK_SIZE_KB 1440 CACHE STRING "Size of the distribution disk image in KiB")
 
 # ---------------------------------------------------------------------------
-# Generated sprite resources
+# Generated asset resources
 # ---------------------------------------------------------------------------
 
 find_package(Python3 COMPONENTS Interpreter QUIET)
@@ -50,13 +50,26 @@ if(Python3_Interpreter_FOUND)
             "${PROJECT_SOURCE_DIR}/spec/digsrc/vtitle.bmp"
         COMMENT "Generating Digger sprite resources"
         VERBATIM)
+
+    set(_digger_sounds_r "${_sprite_resource_dir}/sounds.r")
+    add_custom_command(
+        OUTPUT "${_digger_sounds_r}"
+        COMMAND ${CMAKE_COMMAND} -E make_directory "${_sprite_resource_dir}"
+        COMMAND ${Python3_EXECUTABLE} "${PROJECT_SOURCE_DIR}/tools/snd2rez.py"
+                --source "${PROJECT_SOURCE_DIR}/spec/digsrc/sound.c"
+                --output "${_digger_sounds_r}"
+        DEPENDS
+            "${PROJECT_SOURCE_DIR}/tools/snd2rez.py"
+            "${PROJECT_SOURCE_DIR}/spec/digsrc/sound.c"
+        COMMENT "Generating Digger sound resources"
+        VERBATIM)
 else()
     set(_digger_graphics_bw_r
         "${PROJECT_SOURCE_DIR}/res/generated/graphics_bw_sprites.r")
     set(_digger_graphics_color_r
         "${PROJECT_SOURCE_DIR}/res/generated/graphics_color_sprites.r")
-    message(STATUS
-        "Python 3 not found; using committed generated sprite resources")
+    set(_digger_sounds_r "${PROJECT_SOURCE_DIR}/res/generated/sounds.r")
+    message(STATUS "Python 3 not found; using committed generated resources")
 endif()
 
 # ---------------------------------------------------------------------------
@@ -86,7 +99,7 @@ set_target_properties(Digger PROPERTIES LINK_FLAGS "-Wl,-gc-sections")
 
 digger_add_resource_file(DiggerSounds
     OUTPUT "Digger Sounds.bin" TYPE DSND CREATOR "${DIGGER_CREATOR}"
-    SOURCES res/files/sounds.r)
+    SOURCES res/files/sounds.r "${_digger_sounds_r}")
 
 digger_add_resource_file(DiggerGraphicsBW
     OUTPUT "Digger BW Graphics.bin" TYPE DGBW CREATOR "${DIGGER_CREATOR}"

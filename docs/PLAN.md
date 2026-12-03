@@ -77,14 +77,14 @@ Status values: `done`, `in progress`, `pending`, `deferred`.
 | 1.1 | Document the CHARDES `.spr` format, sprite names and dimensions (`mkg.c`), text font and title bitmaps; define `'DSPR'`, `'DFNT'`, `'DTIL'` and `clut` formats in `docs/resource-formats.md` | done |
 | 1.2 | `tools/spr2rez.py`: parsing, masks, B&W dithering, x1/x1.5/x2 scaling, `.r` output, PNG preview sheets, tests | done |
 | 1.3 | Generate and commit the B&W and colour graphics resources | done |
-| 1.4 | In-app sprite viewer on both targets | in progress |
+| 1.4 | In-app sprite viewer on both targets | done |
 
 ### Phase 2: sounds
 
 | # | Step | Status |
 |---|---|---|
 | 2.1 | Study `sound.c` and `newsnd.c`, list effects and music | done |
-| 2.2 | `tools/snd2rez.py`: PC-speaker rendering to `'snd '`, music to note sequences, tests | pending |
+| 2.2 | `tools/snd2rez.py`: PC-speaker rendering to `'snd '`, music to note sequences, tests | done |
 | 2.3 | Sound Manager backend (effects channel and music synthesiser) with a MIDI-ready interface; sound test screen | pending |
 
 ### Phase 3: levels
@@ -142,6 +142,8 @@ Status values: `done`, `in progress`, `pending`, `deferred`.
 - CHARDES sprites, fonts, and title screens converted to B&W and color Rez
   resources, with source metadata documentation and preview sheets.
 - Graphics > Sprite Viewer added for browsing all 107 sprites and scale
-  variants; emulator verification remains.
+  variants; tested in Mini vMac and Basilisk II.
 - Sound effects, music tracks, and playback routines inventoried from the
   original source; offline conversion and Mac playback remain.
+- PC-speaker effects converted to Sound Manager sample resources; music
+  sequences and tests generated from the original sound definitions.
