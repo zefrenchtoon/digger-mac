@@ -89,20 +89,22 @@ Status values: `done`, `in progress`, `pending`, `deferred`.
 | 2.4 | Optional audio diagnostic disk tracing Sound Manager calls | done |
 | 2.5 | Fix the System 6.0.5 effect crash (system error ID 12 after `SndChannelStatus`) | done |
 | 2.6 | Buffer diagnostic traces in memory so tracing no longer alters music timing | done |
-| 2.7 | Fix the System 6.0.5 music freeze | in progress |
-| 2.8 | Match the original music tempo (playback is currently too fast) | pending |
-| 2.9 | Validate effects, stop, looping music and one-shot jingle on System 6.0.5 (Macintosh SE in Snow) and System 7 | pending |
+| 2.7 | Fix the System 6.0.5 music freeze | done |
+| 2.8 | Match the original music tempo (playback is currently too fast) | done |
+| 2.9 | Validate effects, stop, looping music and one-shot jingle on System 6.0.5 (Macintosh SE in Snow) and System 7 | in progress |
 
-### Known audio issues on System 6.0.5
+### System 6 audio findings and verification
 
-Reproduced on a Macintosh SE running System 6.0.5 in Snow through
-[Infinite Mac](https://infinitemac.org); System 7 plays correctly.
+The issues were reproduced on a Macintosh SE running System 6.0.5 in Snow
+through [Infinite Mac](https://infinitemac.org). The latest diagnostic build
+was retested there; the updated music plays without freezing at the expected
+speed. The final cross-version checks remain in step 2.9.
 
-| Symptom | Evidence | Lead |
+| Finding | Evidence | Resolution / status |
 |---|---|---|
-| Effect playback ends with system error ID 12 | `bufferCmd` starts the sound; the following `SndChannelStatus` call in `MacSound_Update` never returns | `SndChannelStatus` was removed and the sample handle remains locked until the channel is quiet and flushed. The user confirmed effects now play in Snow |
-| Music freezes the system after a few seconds | Buffered traces ended inside queued `quietCmd`, then queued `ampCmd` | Music now uses a `TickCount` scheduler and immediate frequency, amplitude and quiet commands instead of the Sound Manager command queue; retest in Snow |
-| Music plays faster than the original | A short Background note should last about 179 ms | Measure an isolated note in Snow against the expected duration and adjust the tick conversion if needed |
+| Effect playback caused system error ID 12 | `bufferCmd` started the sound; the following `SndChannelStatus` call in `MacSound_Update` never returned | Removed `SndChannelStatus`; retain the sample handle until the channel is quiet and flushed. Effects verified in Snow |
+| Music froze after a few seconds | Buffered traces ended inside queued `quietCmd`, then queued `ampCmd` | Replaced asynchronous command queuing with a `TickCount` scheduler and immediate frequency, amplitude and quiet commands. No freeze in the latest Snow test |
+| Music played faster than the original | A short Background note should last about 179 ms | Fractional conversion from the source timer to Mac's 60 Hz tick clock. User confirms the latest Snow build plays at the expected speed |
 
 ### Phase 3: levels
 
@@ -170,8 +172,8 @@ Reproduced on a Macintosh SE running System 6.0.5 in Snow through
   implemented; emulator audio verification remains.
 - Optional audio diagnostic disk traces Sound Manager calls on screen to
   investigate the effect crash and music freeze reported on System 6.0.5.
-- Diagnostic traces located the effect crash after `SndChannelStatus`; the
-  music freeze and the fast music tempo remain open on System 6.0.5.
+- Diagnostic traces located the effect crash after `SndChannelStatus` and
+  later stalls in queued music commands.
 - `MacSound_Update` no longer queries effect-channel status; active sample
   memory stays locked until the channel is quiet and flushed; effects now play
   under System 6.0.5 in Snow.
@@ -180,3 +182,5 @@ Reproduced on a Macintosh SE running System 6.0.5 in Snow through
 - The diagnostic trace captured non-returning queued music commands. Music
   now advances on the system tick clock using immediate Sound Manager
   commands, avoiding asynchronous queue saturation.
+- The user verified music playback without freezing and at the expected tempo
+  in Snow under System 6.0.5; complete cross-version audio validation remains.

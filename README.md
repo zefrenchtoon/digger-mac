@@ -155,8 +155,8 @@ then launch `Digger` from the **Digger Audio Diag** volume. Open
 
 1. Press Space to play **Firing**. If the system bombs, photograph or
    transcribe the last visible trace lines and the error ID before restarting.
-2. Relaunch the app and press M to play **Bonus** without playing an effect
-   first. If the system freezes, capture the last visible trace lines.
+2. Relaunch the app, select **Background** with the Down Arrow, and press M.
+   If the system freezes, capture the last visible trace lines.
 
 Trace entries are buffered in memory and redrawn at most every 30 ticks.
 The newest entry is at the bottom. `...` means no return was recorded;
