@@ -85,26 +85,27 @@ Status values: `done`, `in progress`, `pending`, `deferred`.
 |---|---|---|
 | 2.1 | Study `sound.c` and `newsnd.c`, list effects and music | done |
 | 2.2 | `tools/snd2rez.py`: PC-speaker rendering to `'snd '`, music to note sequences, tests | done |
-| 2.3 | Sound Manager backend (effects channel and music synthesiser) with a MIDI-ready interface; sound test screen | in progress |
+| 2.3 | Sound Manager backend (effects channel and music synthesiser) with a MIDI-ready interface; sound test screen | done |
 | 2.4 | Optional audio diagnostic disk tracing Sound Manager calls | done |
 | 2.5 | Fix the System 6.0.5 effect crash (system error ID 12 after `SndChannelStatus`) | done |
 | 2.6 | Buffer diagnostic traces in memory so tracing no longer alters music timing | done |
 | 2.7 | Fix the System 6.0.5 music freeze | done |
 | 2.8 | Match the original music tempo (playback is currently too fast) | done |
-| 2.9 | Validate effects, stop, looping music and one-shot jingle on System 6.0.5 (Macintosh SE in Snow) and System 7 | in progress |
+| 2.9 | Validate effects, stop, looping music and one-shot jingle on System 6.0.5 (Macintosh SE in Snow) and System 7 | done |
 
 ### System 6 audio findings and verification
 
 The issues were reproduced on a Macintosh SE running System 6.0.5 in Snow
-through [Infinite Mac](https://infinitemac.org). The latest diagnostic build
-was retested there; the updated music plays without freezing at the expected
-speed. The final cross-version checks remain in step 2.9.
+through [Infinite Mac](https://infinitemac.org). The user reports that the
+final audio checks pass on System 6 and System 7 across the SE and IIsi.
+Effects, stop, looping Background music, the one-shot Level complete jingle,
+and the expected music tempo were verified.
 
 | Finding | Evidence | Resolution / status |
 |---|---|---|
-| Effect playback caused system error ID 12 | `bufferCmd` started the sound; the following `SndChannelStatus` call in `MacSound_Update` never returned | Removed `SndChannelStatus`; retain the sample handle until the channel is quiet and flushed. Effects verified in Snow |
-| Music froze after a few seconds | Buffered traces ended inside queued `quietCmd`, then queued `ampCmd` | Replaced asynchronous command queuing with a `TickCount` scheduler and immediate frequency, amplitude and quiet commands. No freeze in the latest Snow test |
-| Music played faster than the original | A short Background note should last about 179 ms | Fractional conversion from the source timer to Mac's 60 Hz tick clock. User confirms the latest Snow build plays at the expected speed |
+| Effect playback caused system error ID 12 | `bufferCmd` started the sound; the following `SndChannelStatus` call in `MacSound_Update` never returned | Removed `SndChannelStatus`; retain the sample handle until the channel is quiet and flushed. Verified on both targets |
+| Music froze after a few seconds | Buffered traces ended inside queued `quietCmd`, then queued `ampCmd` | Replaced asynchronous command queuing with a `TickCount` scheduler and immediate frequency, amplitude and quiet commands. Verified without freezes on both targets |
+| Music played faster than the original | A short Background note should last about 179 ms | Fractional conversion from the source timer to Mac's 60 Hz tick clock. Expected tempo verified on both targets |
 
 ### Phase 3: levels
 
@@ -183,4 +184,6 @@ speed. The final cross-version checks remain in step 2.9.
   now advances on the system tick clock using immediate Sound Manager
   commands, avoiding asynchronous queue saturation.
 - The user verified music playback without freezing and at the expected tempo
-  in Snow under System 6.0.5; complete cross-version audio validation remains.
+  under System 6.0.5.
+- Effects, stop, looping Background music, and the one-shot Level complete
+  jingle were verified on System 6 and System 7 across the SE and IIsi.
