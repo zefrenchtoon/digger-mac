@@ -16,6 +16,18 @@ from tools.spr2rez import (
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 SPEC_DIR = PROJECT_ROOT / "spec" / "digsrc"
+SPRITE_SOURCE_FILES = (
+    "mkg.c",
+    "cga.spr",
+    "vga.spr",
+    "cgatext.spr",
+    "vgatext.spr",
+    "ctitle.bmp",
+    "vtitle.bmp",
+)
+SPRITE_SOURCES_AVAILABLE = all(
+    (SPEC_DIR / source).is_file() for source in SPRITE_SOURCE_FILES
+)
 
 
 def make_rle4_bmp(width, height, encoded_pixels):
@@ -53,6 +65,9 @@ def read_resource(text, resource_type, resource_id):
 
 
 class Spr2RezTests(unittest.TestCase):
+    @unittest.skipUnless(
+        SPRITE_SOURCES_AVAILABLE, "Original sprite sources are not available"
+    )
     def test_metadata_matches_mkg_sprite_count(self):
         sprites = parse_sprite_specs(SPEC_DIR / "mkg.c")
 
@@ -81,6 +96,9 @@ class Spr2RezTests(unittest.TestCase):
         self.assertEqual(decode_rle4_bitmap_bytes(absolute)[:3],
                          (3, 1, [1, 2, 3]))
 
+    @unittest.skipUnless(
+        SPRITE_SOURCES_AVAILABLE, "Original sprite sources are not available"
+    )
     def test_original_title_bitmaps_decode(self):
         bw_width, bw_height, bw_pixels, bw_palette = decode_rle4_bitmap(
             SPEC_DIR / "ctitle.bmp"
@@ -101,6 +119,9 @@ class Spr2RezTests(unittest.TestCase):
         self.assertEqual(scaled, bytes((0, 0, 1, 0, 0, 1, 2, 2, 3)))
         self.assertEqual(pack_1bpp_rows([1, 0, 1], 3, 1), b"\xA0")
 
+    @unittest.skipUnless(
+        SPRITE_SOURCES_AVAILABLE, "Original sprite sources are not available"
+    )
     def test_generation_outputs_complete_resources_and_previews(self):
         with tempfile.TemporaryDirectory() as temporary_directory:
             temporary = Path(temporary_directory)

@@ -55,8 +55,13 @@ src/                C sources
   platform/mac/     Macintosh Toolbox layer
 tools/              Asset conversion scripts (Python 3)
 tests/              Asset conversion tests
-spec/               Reference material (original DOS sources, examples)
 ```
+
+## Reference materials
+
+The original DOS sources and Macintosh reference media are not included in
+this repository, out of respect for their respective owners. Any local
+`spec/` directory is ignored by Git.
 
 ## Building
 
@@ -92,17 +97,17 @@ cmake -S . -B build-retro68 \
 cmake --build build-retro68
 ```
 
-When Python 3 is available, CMake regenerates the graphics and sound Rez
-sources from `spec/digsrc`. Committed generated sources in `res/generated/`
-are used if Python 3 is unavailable. The converters use only the Python
-standard library. The sprite viewer has been validated in both emulators;
-Sound Manager playback still needs emulator testing.
+When Python 3 and the local source inputs under `spec/digsrc` are available,
+CMake regenerates the graphics and sound Rez sources. Otherwise, it uses the
+committed generated sources in `res/generated/`. The converters use only the
+Python standard library.
 
-To regenerate the resources and preview sheets manually:
+To regenerate resources and preview sheets manually, provide authorized
+source files under `spec/digsrc` first:
 
 ```bash
-python tools/spr2rez.py
-python tools/snd2rez.py
+python tools/spr2rez.py --spec spec/digsrc
+python tools/snd2rez.py --source spec/digsrc/sound.c
 ```
 
 Preview sheets are written to `build/sprite-previews/`. Run the converter
@@ -111,6 +116,9 @@ tests with:
 ```bash
 python -m unittest discover -s tests
 ```
+
+Tests that require the original source files are skipped when they are not
+available locally.
 
 ### Build outputs
 
@@ -169,5 +177,4 @@ return does not mean playback has ended.
 
 Digger Remastered is Copyright (c) Andrew Jenner 1998-2004 and distributed
 under the GNU General Public License version 2. This port is distributed
-under the same license; see [COPYING](COPYING). The original sources are kept
-in `spec/digsrc` for reference.
+under the same license; see [COPYING](COPYING).

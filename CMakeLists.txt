@@ -27,7 +27,29 @@ option(DIGGER_AUDIO_DIAGNOSTICS "Build the instrumented audio diagnostic disk" O
 # ---------------------------------------------------------------------------
 
 find_package(Python3 COMPONENTS Interpreter QUIET)
-if(Python3_Interpreter_FOUND)
+set(_digger_spec_dir "${PROJECT_SOURCE_DIR}/spec/digsrc")
+set(_digger_sprite_sources
+    "${_digger_spec_dir}/mkg.c"
+    "${_digger_spec_dir}/cga.spr"
+    "${_digger_spec_dir}/vga.spr"
+    "${_digger_spec_dir}/cgatext.spr"
+    "${_digger_spec_dir}/vgatext.spr"
+    "${_digger_spec_dir}/ctitle.bmp"
+    "${_digger_spec_dir}/vtitle.bmp"
+)
+set(_digger_asset_sources ${_digger_sprite_sources}
+    "${_digger_spec_dir}/sound.c")
+set(_digger_can_generate_assets ${Python3_Interpreter_FOUND})
+if(_digger_can_generate_assets)
+    foreach(_source IN LISTS _digger_asset_sources)
+        if(NOT EXISTS "${_source}")
+            set(_digger_can_generate_assets OFF)
+            break()
+        endif()
+    endforeach()
+endif()
+
+if(_digger_can_generate_assets)
     set(_sprite_resource_dir "${CMAKE_CURRENT_BINARY_DIR}/generated")
     set(_digger_graphics_bw_r "${_sprite_resource_dir}/graphics_bw_sprites.r")
     set(_digger_graphics_color_r "${_sprite_resource_dir}/graphics_color_sprites.r")
@@ -36,19 +58,13 @@ if(Python3_Interpreter_FOUND)
         OUTPUT "${_digger_graphics_bw_r}" "${_digger_graphics_color_r}"
         COMMAND ${CMAKE_COMMAND} -E make_directory "${_sprite_resource_dir}"
         COMMAND ${Python3_EXECUTABLE} "${PROJECT_SOURCE_DIR}/tools/spr2rez.py"
-                --spec "${PROJECT_SOURCE_DIR}/spec/digsrc"
+                --spec "${_digger_spec_dir}"
                 --bw-output "${_digger_graphics_bw_r}"
                 --color-output "${_digger_graphics_color_r}"
                 --preview-dir "${CMAKE_CURRENT_BINARY_DIR}/sprite-previews"
         DEPENDS
             "${PROJECT_SOURCE_DIR}/tools/spr2rez.py"
-            "${PROJECT_SOURCE_DIR}/spec/digsrc/mkg.c"
-            "${PROJECT_SOURCE_DIR}/spec/digsrc/cga.spr"
-            "${PROJECT_SOURCE_DIR}/spec/digsrc/vga.spr"
-            "${PROJECT_SOURCE_DIR}/spec/digsrc/cgatext.spr"
-            "${PROJECT_SOURCE_DIR}/spec/digsrc/vgatext.spr"
-            "${PROJECT_SOURCE_DIR}/spec/digsrc/ctitle.bmp"
-            "${PROJECT_SOURCE_DIR}/spec/digsrc/vtitle.bmp"
+            ${_digger_sprite_sources}
         COMMENT "Generating Digger sprite resources"
         VERBATIM)
 
@@ -57,11 +73,11 @@ if(Python3_Interpreter_FOUND)
         OUTPUT "${_digger_sounds_r}"
         COMMAND ${CMAKE_COMMAND} -E make_directory "${_sprite_resource_dir}"
         COMMAND ${Python3_EXECUTABLE} "${PROJECT_SOURCE_DIR}/tools/snd2rez.py"
-                --source "${PROJECT_SOURCE_DIR}/spec/digsrc/sound.c"
+                --source "${_digger_spec_dir}/sound.c"
                 --output "${_digger_sounds_r}"
         DEPENDS
             "${PROJECT_SOURCE_DIR}/tools/snd2rez.py"
-            "${PROJECT_SOURCE_DIR}/spec/digsrc/sound.c"
+            "${_digger_spec_dir}/sound.c"
         COMMENT "Generating Digger sound resources"
         VERBATIM)
 else()
@@ -70,7 +86,12 @@ else()
     set(_digger_graphics_color_r
         "${PROJECT_SOURCE_DIR}/res/generated/graphics_color_sprites.r")
     set(_digger_sounds_r "${PROJECT_SOURCE_DIR}/res/generated/sounds.r")
-    message(STATUS "Python 3 not found; using committed generated resources")
+    if(Python3_Interpreter_FOUND)
+        message(STATUS
+            "Reference sources not found; using committed generated resources")
+    else()
+        message(STATUS "Python 3 not found; using committed generated resources")
+    endif()
 endif()
 
 # ---------------------------------------------------------------------------

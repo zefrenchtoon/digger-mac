@@ -25,6 +25,7 @@ from tools.snd2rez import (
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 SOUND_SOURCE = PROJECT_ROOT / "spec" / "digsrc" / "sound.c"
+SOUND_SOURCE_AVAILABLE = SOUND_SOURCE.is_file()
 
 
 def read_resource(text, resource_type, resource_id):
@@ -42,8 +43,12 @@ def read_resource(text, resource_type, resource_id):
 class Snd2RezTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.source = SOUND_SOURCE.read_text(encoding="latin-1")
+        if SOUND_SOURCE_AVAILABLE:
+            cls.source = SOUND_SOURCE.read_text(encoding="latin-1")
 
+    @unittest.skipUnless(
+        SOUND_SOURCE_AVAILABLE, "Original sound source is not available"
+    )
     def test_source_music_arrays_and_sequences(self):
         bonus = parse_c_array(self.source, "bonusjingle")
         self.assertEqual(bonus[-1], DSEQ_END_MARKER)
@@ -70,6 +75,9 @@ class Snd2RezTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             period_to_midi(0)
 
+    @unittest.skipUnless(
+        SOUND_SOURCE_AVAILABLE, "Original sound source is not available"
+    )
     def test_dseq_encoding_has_expected_header_and_note_pairs(self):
         sequence = build_sequences(self.source)[0]
         data = encode_sequence(sequence)
@@ -102,6 +110,9 @@ class Snd2RezTests(unittest.TestCase):
             ),
         )
 
+    @unittest.skipUnless(
+        SOUND_SOURCE_AVAILABLE, "Original sound source is not available"
+    )
     def test_effect_inventory_and_source_timing(self):
         effects = build_effects(self.source)
         by_id = {effect.resource_id: effect for effect in effects}
@@ -131,6 +142,9 @@ class Snd2RezTests(unittest.TestCase):
             SAMPLE_RATE_HZ * TIMER_TICK_DIVISOR // TIMER_CLOCK_HZ
         ))
 
+    @unittest.skipUnless(
+        SOUND_SOURCE_AVAILABLE, "Original sound source is not available"
+    )
     def test_sound_resource_contains_standard_format_2_sample(self):
         effect = build_effects(self.source)[1]
         data = encode_sound_resource(effect)
@@ -155,6 +169,9 @@ class Snd2RezTests(unittest.TestCase):
         self.assertEqual((loop_start, loop_end),
                          (0, len(loop_data) - SND_HEADER_OFFSET - 22))
 
+    @unittest.skipUnless(
+        SOUND_SOURCE_AVAILABLE, "Original sound source is not available"
+    )
     def test_generation_emits_all_sfx_and_music_resources(self):
         with tempfile.TemporaryDirectory() as temporary_directory:
             output_path = Path(temporary_directory) / "sounds.r"
