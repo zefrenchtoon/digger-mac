@@ -94,6 +94,28 @@ else()
     endif()
 endif()
 
+if(Python3_Interpreter_FOUND AND EXISTS "${_digger_spec_dir}/main.c")
+    set(_digger_levels_r "${CMAKE_CURRENT_BINARY_DIR}/generated/levels.r")
+    add_custom_command(
+        OUTPUT "${_digger_levels_r}"
+        COMMAND ${CMAKE_COMMAND} -E make_directory
+                "${CMAKE_CURRENT_BINARY_DIR}/generated"
+        COMMAND ${Python3_EXECUTABLE} "${PROJECT_SOURCE_DIR}/tools/lev2rez.py"
+                --source "${_digger_spec_dir}/main.c"
+                --output "${_digger_levels_r}"
+        DEPENDS
+            "${PROJECT_SOURCE_DIR}/tools/lev2rez.py"
+            "${_digger_spec_dir}/main.c"
+        COMMENT "Generating Digger level resources"
+        VERBATIM)
+else()
+    set(_digger_levels_r "${PROJECT_SOURCE_DIR}/res/generated/levels.r")
+    if(Python3_Interpreter_FOUND)
+        message(STATUS
+            "Level source not found; using committed generated resources")
+    endif()
+endif()
+
 # ---------------------------------------------------------------------------
 # Application
 # ---------------------------------------------------------------------------
@@ -144,7 +166,7 @@ digger_add_resource_file(DiggerGraphicsColor
 
 digger_add_resource_file(DiggerLevels
     OUTPUT "Digger Levels.bin" TYPE DLVL CREATOR "${DIGGER_CREATOR}"
-    SOURCES res/files/levels.r)
+    SOURCES res/files/levels.r "${_digger_levels_r}")
 
 # ---------------------------------------------------------------------------
 # Distribution disk image: application + resource files

@@ -97,8 +97,8 @@ cmake -S . -B build-retro68 \
 cmake --build build-retro68
 ```
 
-When Python 3 and the local source inputs under `spec/digsrc` are available,
-CMake regenerates the graphics and sound Rez sources. Otherwise, it uses the
+When Python 3 and local source inputs under `spec/digsrc` are available, CMake
+regenerates the graphics, sound and level Rez sources. Otherwise, it uses the
 committed generated sources in `res/generated/`. The converters use only the
 Python standard library.
 
@@ -108,6 +108,7 @@ source files under `spec/digsrc` first:
 ```bash
 python tools/spr2rez.py --spec spec/digsrc
 python tools/snd2rez.py --source spec/digsrc/sound.c
+python tools/lev2rez.py --source spec/digsrc/main.c
 ```
 
 Preview sheets are written to `build/sprite-previews/`. Run the converter
@@ -132,7 +133,7 @@ available locally.
 flowchart LR
     C[src/*.c] --> GCC[m68k gcc] --> APP[Digger.bin]
     R1[res/app/*.r] --> REZ1[Rez] --> APP
-    GEN[tools/spr2rez.py, tools/snd2rez.py] -->|generated .r| GRES[generated/*.r]
+    GEN[tools/*.py] -->|generated .r| GRES[generated/*.r]
     GRES --> REZ2
     R2[res/files/*.r] --> REZ2[Rez] --> RES[Digger *.bin]
     APP --> HFS[hfsutils]
