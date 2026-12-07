@@ -15,7 +15,8 @@ and 4-bit color icons for System 7. Color icons display in System 7; System 6
 icon display is under investigation. The Finder caches icon information in the
 volume's Desktop database, which may need rebuilding after installing an
 updated application. The build marks the application as containing a Finder
-bundle so System 6 can register its `'BNDL'` resources.
+bundle and supplies the matching `'DIGR'` signature resource so the Finder can
+register its `'BNDL'` resources.
 
 ## Project status
 

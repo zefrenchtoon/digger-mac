@@ -374,6 +374,17 @@ def _format_bundle() -> str:
     )
 
 
+def _format_signature() -> str:
+    return "\n".join(
+        [
+            f"type '{CREATOR}' as 'STR ';",
+            f"resource '{CREATOR}' (0, purgeable) {{",
+            '    "Digger for Macintosh 68k 0.1d0"',
+            "};",
+        ]
+    )
+
+
 def generate(source_path: Path, output_path: Path) -> None:
     application_icon = _quantize_rgba(decode_ico(source_path.read_bytes()))
     icons = (
@@ -421,7 +432,7 @@ def generate(source_path: Path, output_path: Path) -> None:
             ]
         )
 
-    resources.extend([_format_bundle(), ""])
+    resources.extend([_format_signature(), "", _format_bundle(), ""])
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text("\n".join(resources), encoding="ascii", newline="\n")
 

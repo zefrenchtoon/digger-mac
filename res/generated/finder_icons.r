@@ -320,6 +320,11 @@ resource 'FREF' (132, purgeable) {
     ""
 };
 
+type 'DIGR' as 'STR ';
+resource 'DIGR' (0, purgeable) {
+    "Digger for Macintosh 68k 0.1d0"
+};
+
 resource 'BNDL' (128, purgeable) {
     'DIGR',
     0,

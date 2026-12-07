@@ -58,6 +58,12 @@ class Icon2RezTests(unittest.TestCase):
         self.assertEqual(len(set(color_icons)), len(color_icons))
         for file_type in ("APPL", "DSND", "DGBW", "DGCL", "DLVL"):
             self.assertIn(f"'{file_type}',", text)
+        self.assertIn("type 'DIGR' as 'STR ';", text)
+        self.assertIn("resource 'DIGR' (0, purgeable)", text)
+        self.assertRegex(
+            text,
+            r"resource 'BNDL' \(128, purgeable\) \{\s*'DIGR',\s*0,",
+        )
         bundle_match = re.search(
             r"resource 'BNDL' \(128, purgeable\) \{(.*?)\n\};",
             text,

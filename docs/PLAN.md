@@ -25,7 +25,7 @@ without those files.
 |---|---|
 | Executable | One 68000 binary `Digger`, creator `DIGR`. Color QuickDraw detected with `SysEnvirons`. |
 | Resource files | `Digger Sounds` (`DSND`), `Digger B&W Graphics` (`DGBW`), `Digger Color Graphics` (`DGCL`), `Digger Levels` (`DLVL`). Each holds `'DFMT'` 128 (format version) and `'STR '` 128 (description). |
-| Finder icons | `'BNDL'` maps `'ICN#'` families and `'FREF'` resources; the Finder locates `'ics#'`, `'icl4'` and `'ics4'` variants by the same resource ID. The application has the Finder bundle flag. |
+| Finder icons | `'BNDL'` maps `'ICN#'` families and `'FREF'` resources; the Finder locates `'ics#'`, `'icl4'` and `'ics4'` variants by the same resource ID. The application has a matching `'DIGR'` signature resource and Finder bundle flag. |
 | Minimum system | System 6.0.5; only Toolbox calls available on System 6.0.5 or guarded by trap checks. |
 | SE display | 512x342. Scale x1.5 (480x300) by default, x1 selectable. |
 | IIsi display | 640x480. Scale x2 (640x400) by default, x1 selectable. |
@@ -217,4 +217,6 @@ and the expected music tempo were verified.
   appear under System 6 on the SE, although ResEdit shows the icon resources.
   Rebuilding the Desktop database did not resolve the issue. Retro68 creates
   MacBinary files with Finder flags clear, so the build now sets `hasBundle`
-  and clears `hasBeenInited`; System 6 verification remains pending.
+  and clears `hasBeenInited`. The bundle also requires a `DIGR` signature
+  resource with ID 0; this resource is now generated. System 6 verification
+  remains pending.
