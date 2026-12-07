@@ -50,6 +50,7 @@ cmake/              CMake helpers (resource files, disk image)
 docs/               Plan, architecture and format documentation
 res/app/            Application resources (menus, alerts, version)
 res/files/          Sources of the external resource files
+res/icons/          Source ICO for the application icon
 res/generated/      Committed generated asset resources (fallback)
 src/                C sources
   common/           Definitions shared by every layer
@@ -103,8 +104,8 @@ regenerates the graphics, sound and level Rez sources. Otherwise, it uses the
 committed generated sources in `res/generated/`. The converters use only the
 Python standard library.
 
-To regenerate resources and preview sheets manually, provide authorized
-source files under `spec/digsrc` first:
+To regenerate sprites, sounds and levels manually, provide authorized source
+files under `spec/digsrc` first:
 
 ```bash
 python tools/spr2rez.py --spec spec/digsrc
@@ -112,8 +113,15 @@ python tools/snd2rez.py --source spec/digsrc/sound.c
 python tools/lev2rez.py --source spec/digsrc/main.c
 ```
 
-Preview sheets are written to `build/sprite-previews/`. Run the converter
-tests with:
+Regenerate the application and resource-file Finder icons with:
+
+```bash
+python tools/icon2rez.py
+```
+
+The icon converter creates distinct Finder icons for the four resource files.
+Preview sheets are written to `build/sprite-previews/`. Run the converter tests
+with:
 
 ```bash
 python -m unittest discover -s tests
@@ -146,8 +154,9 @@ flowchart LR
 
 - Macintosh SE: Snow through [Infinite Mac](https://infinitemac.org) with
   System 6.0.5.
-- Macintosh IIsi: [Basilisk II](https://basilisk.cebix.net/) with
-  System 7.1 in 256 colours.
+- Macintosh IIsi: [Basilisk II](https://basilisk.cebix.net/) with System 7.1
+  in 256 colours, including the hosted emulator at
+  [Infinite Mac](https://infinitemac.org).
 
 Mount `DiggerMac.dsk` in the emulator, copy the folder content to the
 startup disk if needed, then launch `Digger`.

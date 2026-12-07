@@ -255,3 +255,12 @@ At launch, `MacLevels_Load` checks the index size, pack version, level count,
 and unique positive resource IDs. It then verifies that every map contains
 exactly 150 bytes and only supported cell symbols. The application receives
 the pack only after all eight maps pass validation.
+
+## Finder icons
+
+`tools/icon2rez.py` converts `res/icons/digger.ico` into classic Finder icon
+resources in `res/generated/finder_icons.r`. The original Digger icon is used
+for the application; the four resource files receive category-specific icons.
+Each icon has a 32x32 and 16x16 monochrome mask/bitmap and 4-bit color variant.
+`BNDL` and `FREF` resources associate IDs 128-132 with `APPL`, `DSND`, `DGBW`,
+`DGCL` and `DLVL`.

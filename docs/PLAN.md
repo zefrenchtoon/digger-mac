@@ -36,7 +36,7 @@ without those files.
 | Game scope | 1 player and 2 players alternating, saved high scores, options (scale, window mode, sound, keys). |
 | Deferred | DRF recording and playback, gauntlet mode, simultaneous 2 players, MIDI output. |
 | Build | Docker image `ghcr.io/autc04/retro68`, `build.sh` and `build.ps1`. |
-| Testing | Macintosh SE with System 6.0.5 in Snow through Infinite Mac, and a 256-colour Macintosh II class machine with System 7.1. Mini vMac and Basilisk II remain alternatives. |
+| Testing | Macintosh SE with System 6.0.5 in Snow through Infinite Mac, and a 256-colour Macintosh II class machine with System 7.1 in Basilisk II, including the hosted emulator at Infinite Mac. Mini vMac remains an alternative. |
 | Language | English for documentation, code and commits (Conventional Commits). |
 
 ## Architecture overview
@@ -73,6 +73,7 @@ Status values: `done`, `in progress`, `pending`, `deferred`.
 | 0.4 | Skeleton application: Toolbox init, machine detection, resource files check, diagnostic window | done |
 | 0.5 | `README.md` and this plan | done |
 | 0.6 | Run the skeleton in Mini vMac and Basilisk II | done |
+| 0.7 | Application and resource-file Finder icons | done |
 
 ### Phase 1: sprites
 
@@ -160,6 +161,8 @@ and the expected music tempo were verified.
   count and bonus threshold.
 - Original reference inputs are excluded from Git; committed generated Rez
   files provide the build fallback.
+- `icon2rez.py` builds monochrome and 4-bit icon families plus the `BNDL` and
+  `FREF` mappings for the application and its four resource files.
 
 ## Changelog
 
@@ -204,3 +207,7 @@ and the expected music tempo were verified.
   builds without local reference files.
 - The runtime loader validates the level index and all eight maps before
   exposing the pack to the application.
+- The user reports that the level loader works in Snow and Basilisk II via
+  Infinite Mac.
+- The Digger icon and distinct resource-file icons are included in the
+  application bundle.

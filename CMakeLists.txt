@@ -133,6 +133,7 @@ set(DIGGER_SOURCES
 add_application(Digger
     ${DIGGER_SOURCES}
     res/app/digger.r
+    res/generated/finder_icons.r
     CREATOR "${DIGGER_CREATOR}"
 )
 
