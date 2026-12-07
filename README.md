@@ -11,12 +11,13 @@ A single 68000 application runs on both:
 
 Color QuickDraw is detected at launch and the matching graphics file is
 loaded. The application includes monochrome Finder icon resources for System 6
-and 4-bit color icons for System 7. Color icons display in System 7; System 6
-icon display is under investigation. The Finder caches icon information in the
-volume's Desktop database, which may need rebuilding after installing an
-updated application. The build marks the application as containing a Finder
-bundle and supplies the matching `'DIGR'` signature resource so the Finder can
-register its `'BNDL'` resources.
+and 4-bit color icons for System 7. Color icons display in System 7, and
+monochrome icons have been verified in System 6.0.5 on the Macintosh SE using
+Snow through Infinite Mac. The Finder caches icon information in the volume's
+Desktop database, which may need rebuilding after installing an updated
+application. The build marks the application as containing a Finder bundle and
+supplies the matching `'DIGR'` signature resource so the Finder can register
+its `'BNDL'` resources.
 
 ## Project status
 

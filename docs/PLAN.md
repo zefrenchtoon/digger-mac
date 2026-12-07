@@ -75,7 +75,7 @@ Status values: `done`, `in progress`, `pending`, `deferred`.
 | 0.5 | `README.md` and this plan | done |
 | 0.6 | Run the skeleton in Mini vMac and Basilisk II | done |
 | 0.7 | Application and resource-file Finder icons | done |
-| 0.8 | Verify monochrome Finder icons on the Macintosh SE after setting the Finder bundle flag | pending |
+| 0.8 | Verify System 6 monochrome icons with valid BNDL metadata and a rebuilt Desktop | done |
 
 ### Phase 1: sprites
 
@@ -213,10 +213,8 @@ and the expected music tempo were verified.
   Infinite Mac.
 - The Digger icon and distinct resource-file icons are included in the
   application bundle.
-- The user reports that color icon variants appear under System 7 but no icons
-  appear under System 6 on the SE, although ResEdit shows the icon resources.
-  Rebuilding the Desktop database did not resolve the issue. Retro68 creates
-  MacBinary files with Finder flags clear, so the build now sets `hasBundle`
-  and clears `hasBeenInited`. The bundle also requires a `DIGR` signature
-  resource with ID 0; this resource is now generated. System 6 verification
-  remains pending.
+- Snow testing initially showed no icons under System 6, even though ResEdit
+  showed the icon resources. Retro68 creates MacBinary files with Finder flags
+  clear, so the build sets `hasBundle`, clears `hasBeenInited`, and generates
+  the required `DIGR` signature resource with ID 0. After rebuilding the
+  Desktop database, monochrome icons appeared under System 6.0.5 on the SE.

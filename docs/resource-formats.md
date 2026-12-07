@@ -265,10 +265,11 @@ Each icon has a 32x32 and 16x16 monochrome mask/bitmap and 4-bit color variant.
 `BNDL` maps each icon family through `'ICN#'` and each file reference through
 `'FREF'`. The Finder locates the related `'ics#'`, `'icl4'` and `'ics4'`
 resources using the same resource ID. The monochrome variants target System 6,
-while the 4-bit color variants are available to System 7. System 6 icon display
-is under investigation. The application includes a `'DIGR'` signature
-resource with ID 0, referenced by `'BNDL'`. Its Finder `hasBundle` flag must be
-set for the Finder to register the bundle. The build sets this flag and clears
-`hasBeenInited` in the MacBinary header before the file is copied to the HFS
-disk image. Finder caches icon information in each volume's Desktop database;
-rebuild it after installing an updated application if the icons do not refresh.
+while the 4-bit color variants are available to System 7. Monochrome icons are
+verified under System 6.0.5 on the Macintosh SE in Snow through Infinite Mac.
+The application includes a `'DIGR'` signature resource with ID 0, referenced
+by `'BNDL'`. Its Finder `hasBundle` flag must be set for the Finder to register
+the bundle. The build sets this flag and clears `hasBeenInited` in the
+MacBinary header before the file is copied to the HFS disk image. Finder caches
+icon information in each volume's Desktop database; rebuild it after
+installing an updated application if the icons do not refresh.
