@@ -137,6 +137,29 @@ resource 'DITL' (131) {
     }
 };
 
+resource 'ALRT' (132) {
+    { 60, 60, 180, 400 },
+    132,
+    {
+        OK, visible, sound1,
+        OK, visible, sound1,
+        OK, visible, sound1,
+        OK, visible, sound1
+    },
+    centerMainScreen
+};
+
+resource 'DITL' (132) {
+    {
+        { 85, 250, 105, 320 },
+        Button { enabled, "OK" };
+
+        { 10, 20, 75, 320 },
+        StaticText { disabled,
+            "The level data is invalid or could not be loaded." }
+    }
+};
+
 resource 'vers' (1) {
     0x00, 0x01, development, 0x00,
     verUS,

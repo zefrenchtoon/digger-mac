@@ -116,7 +116,7 @@ and the expected music tempo were verified.
 | # | Step | Status |
 |---|---|---|
 | 3.1 | `tools/lev2rez.py`: extract `leveldat` from `main.c` to raw `'DLEV'` 128-135 and a `'DIDX'` index; tests | done |
-| 3.2 | Runtime level loader with validation | pending |
+| 3.2 | Runtime level loader with validation | done |
 
 ### Phase 4: game engine
 
@@ -155,6 +155,9 @@ and the expected music tempo were verified.
 - The original DLF contains a 16-bit bonus score followed by eight 15x10 maps.
   `lev2rez.py` splits the maps into raw `'DLEV'` resources and stores the
   big-endian score and resource-ID table in `'DIDX'`.
+- `MacLevels_Load` validates the index and all referenced maps before exposing
+  the pack to the application. The diagnostic window reports the loaded level
+  count and bonus threshold.
 - Original reference inputs are excluded from Git; committed generated Rez
   files provide the build fallback.
 
@@ -199,3 +202,5 @@ and the expected music tempo were verified.
 - Eight source level maps are emitted as `'DLEV'` resources, with their bonus
   score and resource IDs in `'DIDX'`; generated Rez output is committed for
   builds without local reference files.
+- The runtime loader validates the level index and all eight maps before
+  exposing the pack to the application.

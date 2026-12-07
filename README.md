@@ -22,7 +22,8 @@ stored in the separate sound resource file. The diagnostic window remains
 the launch screen. Choose **Graphics > Sprite Viewer** to browse the sprites,
 or **Sound > Sound Test** to audition effects and music. In the sound test,
 Left/Right selects effects, Up/Down selects music, Space plays an effect, M
-plays music, and S stops playback.
+plays music, and S stops playback. Level resources are validated and loaded
+at launch.
 
 ## Distribution layout
 

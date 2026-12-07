@@ -19,6 +19,7 @@
 #include <string.h>
 
 #include "platform/mac/mac_env.h"
+#include "platform/mac/mac_levels.h"
 #include "platform/mac/mac_sound.h"
 #include "platform/mac/mac_resfiles.h"
 #include "platform/mac/sound_test.h"
@@ -37,7 +38,8 @@ enum {
     kAlertAbout = 128,
     kAlertMissingFiles = 129,
     kAlertViewerError = 130,
-    kAlertSoundError = 131
+    kAlertSoundError = 131,
+    kAlertLevelError = 132
 };
 
 #define DIAG_WINDOW_WIDTH  400
@@ -46,6 +48,8 @@ enum {
 #define DIAG_MARGIN        10
 
 static MacEnv     gEnv;
+static DiggerLevelPack gLevelPack;
+static OSErr      gLevelLoadError;
 static WindowPtr  gDiagWindow;
 static Boolean    gQuit;
 
@@ -145,6 +149,15 @@ static void DrawDiagnostics(void)
             DrawCLine(line++, buf);
         }
     }
+
+    if (gLevelLoadError == noErr) {
+        sprintf(buf, "Levels: %u maps, bonus at %u",
+                (unsigned)gLevelPack.levelCount,
+                (unsigned)gLevelPack.bonusScore);
+    } else {
+        sprintf(buf, "Levels: unavailable (err %d)", gLevelLoadError);
+    }
+    DrawCLine(line, buf);
 }
 
 static void CreateDiagWindow(void)
@@ -314,12 +327,19 @@ static void EventLoop(void)
 
 int main(void)
 {
+    const ResFileInfo *levels;
+
     InitToolbox();
     MacEnv_Detect(&gEnv);
     SetupMenus();
 
     if (!ResFiles_OpenAll(MacEnv_WantsColor(&gEnv))) {
         Alert(kAlertMissingFiles, NULL);
+    }
+    levels = ResFiles_Get(kResFileLevels);
+    gLevelLoadError = MacLevels_Load(levels->refNum, &gLevelPack);
+    if (gLevelLoadError != noErr && levels->refNum != -1) {
+        Alert(kAlertLevelError, NULL);
     }
 
     CreateDiagWindow();

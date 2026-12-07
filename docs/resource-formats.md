@@ -250,3 +250,8 @@ IDs 128-135 represent levels 1-8; each byte is one ASCII cell:
 
 The generated source is committed in `res/generated/levels.r` and regenerated
 by CMake when Python 3 and `spec/digsrc/main.c` are available locally.
+
+At launch, `MacLevels_Load` checks the index size, pack version, level count,
+and unique positive resource IDs. It then verifies that every map contains
+exactly 150 bytes and only supported cell symbols. The application receives
+the pack only after all eight maps pass validation.
