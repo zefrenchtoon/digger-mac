@@ -26,7 +26,7 @@ option(DIGGER_AUDIO_DIAGNOSTICS "Build the instrumented audio diagnostic disk" O
 # Generated asset resources
 # ---------------------------------------------------------------------------
 
-find_package(Python3 COMPONENTS Interpreter QUIET)
+find_package(Python3 COMPONENTS Interpreter REQUIRED)
 set(_digger_spec_dir "${PROJECT_SOURCE_DIR}/spec/digsrc")
 set(_digger_sprite_sources
     "${_digger_spec_dir}/mkg.c"
@@ -141,6 +141,15 @@ target_include_directories(Digger PRIVATE src)
 target_compile_options(Digger PRIVATE -Wall -Wno-pointer-sign -Os -ffunction-sections)
 set_target_properties(Digger PROPERTIES LINK_FLAGS "-Wl,-gc-sections")
 
+add_custom_target(DiggerFinderBundleFlag
+    COMMAND ${Python3_EXECUTABLE}
+            "${PROJECT_SOURCE_DIR}/tools/set_bundle_flag.py"
+            --file "${CMAKE_CURRENT_BINARY_DIR}/Digger.bin"
+    DEPENDS "${PROJECT_SOURCE_DIR}/tools/set_bundle_flag.py"
+    COMMENT "Setting Digger's Finder bundle flag"
+    VERBATIM)
+add_dependencies(DiggerFinderBundleFlag Digger_APPL)
+
 if(DIGGER_AUDIO_DIAGNOSTICS)
     target_compile_definitions(Digger PRIVATE DIGGER_AUDIO_DIAGNOSTICS)
     set(digger_disk_name "DiggerMac-AudioDiag.dsk")
@@ -184,5 +193,6 @@ digger_add_disk_image(DiggerDisk
         "${CMAKE_CURRENT_BINARY_DIR}/Digger BW Graphics.bin"    "Digger B&W Graphics"
         "${CMAKE_CURRENT_BINARY_DIR}/Digger Color Graphics.bin" "Digger Color Graphics"
         "${CMAKE_CURRENT_BINARY_DIR}/Digger Levels.bin"         "Digger Levels"
-    DEPENDS Digger_APPL DiggerSounds DiggerGraphicsBW DiggerGraphicsColor DiggerLevels
+    DEPENDS Digger_APPL DiggerFinderBundleFlag
+        DiggerSounds DiggerGraphicsBW DiggerGraphicsColor DiggerLevels
 )

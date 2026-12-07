@@ -14,7 +14,8 @@ loaded. The application includes monochrome Finder icon resources for System 6
 and 4-bit color icons for System 7. Color icons display in System 7; System 6
 icon display is under investigation. The Finder caches icon information in the
 volume's Desktop database, which may need rebuilding after installing an
-updated application.
+updated application. The build marks the application as containing a Finder
+bundle so System 6 can register its `'BNDL'` resources.
 
 ## Project status
 
@@ -75,6 +76,7 @@ this repository, out of respect for their respective owners. Any local
 
 - Docker (Docker Desktop on Windows).
 - Git Bash or PowerShell.
+- Python 3 in the Retro68 container image.
 
 The Retro68 toolchain is provided by the `ghcr.io/autc04/retro68` image; no
 local installation is required.
@@ -103,10 +105,11 @@ cmake -S . -B build-retro68 \
 cmake --build build-retro68
 ```
 
-When Python 3 and local source inputs under `spec/digsrc` are available, CMake
-regenerates the graphics, sound and level Rez sources. Otherwise, it uses the
-committed generated sources in `res/generated/`. The converters use only the
-Python standard library.
+Python 3 is required to set the application's Finder bundle flag. When source
+inputs under `spec/digsrc` are available, CMake also regenerates the graphics,
+sound and level Rez sources. Otherwise, it uses the committed generated
+sources in `res/generated/`. The converters use only the Python standard
+library.
 
 To regenerate sprites, sounds and levels manually, provide authorized source
 files under `spec/digsrc` first:

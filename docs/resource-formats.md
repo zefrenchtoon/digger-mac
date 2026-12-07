@@ -266,6 +266,9 @@ Each icon has a 32x32 and 16x16 monochrome mask/bitmap and 4-bit color variant.
 `'FREF'`. The Finder locates the related `'ics#'`, `'icl4'` and `'ics4'`
 resources using the same resource ID. The monochrome variants target System 6,
 while the 4-bit color variants are available to System 7. System 6 icon display
-is under investigation. Finder caches icon information in each volume's
-Desktop database; rebuild it after installing an updated application if the
-icons do not refresh.
+is under investigation. The application file must have its Finder `hasBundle`
+flag set for the Finder to register its `'BNDL'`. The build sets this flag and
+clears `hasBeenInited` in the MacBinary header before the file is copied to the
+HFS disk image. Finder caches icon information in each volume's Desktop
+database; rebuild it after installing an updated application if the icons do
+not refresh.

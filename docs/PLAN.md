@@ -25,7 +25,7 @@ without those files.
 |---|---|
 | Executable | One 68000 binary `Digger`, creator `DIGR`. Color QuickDraw detected with `SysEnvirons`. |
 | Resource files | `Digger Sounds` (`DSND`), `Digger B&W Graphics` (`DGBW`), `Digger Color Graphics` (`DGCL`), `Digger Levels` (`DLVL`). Each holds `'DFMT'` 128 (format version) and `'STR '` 128 (description). |
-| Finder icons | `'BNDL'` maps `'ICN#'` families and `'FREF'` resources; the Finder locates `'ics#'`, `'icl4'` and `'ics4'` variants by the same resource ID. System 6 display is under investigation. |
+| Finder icons | `'BNDL'` maps `'ICN#'` families and `'FREF'` resources; the Finder locates `'ics#'`, `'icl4'` and `'ics4'` variants by the same resource ID. The application has the Finder bundle flag. |
 | Minimum system | System 6.0.5; only Toolbox calls available on System 6.0.5 or guarded by trap checks. |
 | SE display | 512x342. Scale x1.5 (480x300) by default, x1 selectable. |
 | IIsi display | 640x480. Scale x2 (640x400) by default, x1 selectable. |
@@ -75,7 +75,7 @@ Status values: `done`, `in progress`, `pending`, `deferred`.
 | 0.5 | `README.md` and this plan | done |
 | 0.6 | Run the skeleton in Mini vMac and Basilisk II | done |
 | 0.7 | Application and resource-file Finder icons | done |
-| 0.8 | Rebuild the System 6 Desktop database and verify monochrome Finder icons on the Macintosh SE | pending |
+| 0.8 | Verify monochrome Finder icons on the Macintosh SE after setting the Finder bundle flag | pending |
 
 ### Phase 1: sprites
 
@@ -215,5 +215,6 @@ and the expected music tempo were verified.
   application bundle.
 - The user reports that color icon variants appear under System 7 but no icons
   appear under System 6 on the SE, although ResEdit shows the icon resources.
-  The bundle now maps only `'ICN#'` and `'FREF'` as required. Rebuilding the
-  volume's Desktop database is the next System 6 verification step.
+  Rebuilding the Desktop database did not resolve the issue. Retro68 creates
+  MacBinary files with Finder flags clear, so the build now sets `hasBundle`
+  and clears `hasBeenInited`; System 6 verification remains pending.
