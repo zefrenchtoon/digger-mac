@@ -11,8 +11,8 @@ A single 68000 application runs on both:
 
 Color QuickDraw is detected at launch and the matching graphics file is
 loaded. The application includes monochrome Finder icon resources for System 6
-and 4-bit color icons for System 7. Display of the monochrome icons on the
-Macintosh SE remains to be verified.
+and 4-bit color icons for System 7. Color icons display in System 7; System 6
+icon display is under investigation.
 
 ## Project status
 

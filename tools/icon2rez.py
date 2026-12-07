@@ -351,14 +351,11 @@ def _format_color_resource(
 
 
 def _format_bundle() -> str:
-    icon_types = ("ICN#", "ics#", "icl4", "ics4")
-    sections = []
-    for icon_type in icon_types:
-        mappings = "\n".join(
-            f"            {resource_id}, {resource_id};"
-            for resource_id, _, _ in ICON_ENTRIES
-        )
-        sections.append(f"        '{icon_type}', {{\n{mappings}\n        }}")
+    mappings = "\n".join(
+        f"            {resource_id}, {resource_id};"
+        for resource_id, _, _ in ICON_ENTRIES
+    )
+    sections = [f"        'ICN#', {{\n{mappings}\n        }}"]
     fref_mappings = "\n".join(
         f"            {resource_id}, {resource_id};"
         for resource_id, _, _ in ICON_ENTRIES

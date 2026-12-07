@@ -58,7 +58,17 @@ class Icon2RezTests(unittest.TestCase):
         self.assertEqual(len(set(color_icons)), len(color_icons))
         for file_type in ("APPL", "DSND", "DGBW", "DGCL", "DLVL"):
             self.assertIn(f"'{file_type}',", text)
-        self.assertIn("resource 'BNDL' (128, purgeable)", text)
+        bundle_match = re.search(
+            r"resource 'BNDL' \(128, purgeable\) \{(.*?)\n\};",
+            text,
+            re.DOTALL,
+        )
+        self.assertIsNotNone(bundle_match)
+        bundle = bundle_match.group(1)
+        mapped_types = re.findall(
+            r"^\s*'([^']+)', \{$", bundle, re.MULTILINE
+        )
+        self.assertEqual(mapped_types, ["ICN#", "FREF"])
         self.assertIn("'DIGR',", text)
 
     def test_rejects_non_ico_data(self):

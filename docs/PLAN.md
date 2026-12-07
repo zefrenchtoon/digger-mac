@@ -25,7 +25,7 @@ without those files.
 |---|---|
 | Executable | One 68000 binary `Digger`, creator `DIGR`. Color QuickDraw detected with `SysEnvirons`. |
 | Resource files | `Digger Sounds` (`DSND`), `Digger B&W Graphics` (`DGBW`), `Digger Color Graphics` (`DGCL`), `Digger Levels` (`DLVL`). Each holds `'DFMT'` 128 (format version) and `'STR '` 128 (description). |
-| Finder icons | The bundle includes monochrome `'ICN#'` and `'ics#'` icons for System 6 and 4-bit color `'icl4'` and `'ics4'` icons for System 7; System 6 display remains unverified. |
+| Finder icons | `'BNDL'` maps `'ICN#'` families and `'FREF'` resources; the Finder locates `'ics#'`, `'icl4'` and `'ics4'` variants by the same resource ID. System 6 display is under investigation. |
 | Minimum system | System 6.0.5; only Toolbox calls available on System 6.0.5 or guarded by trap checks. |
 | SE display | 512x342. Scale x1.5 (480x300) by default, x1 selectable. |
 | IIsi display | 640x480. Scale x2 (640x400) by default, x1 selectable. |
@@ -75,7 +75,7 @@ Status values: `done`, `in progress`, `pending`, `deferred`.
 | 0.5 | `README.md` and this plan | done |
 | 0.6 | Run the skeleton in Mini vMac and Basilisk II | done |
 | 0.7 | Application and resource-file Finder icons | done |
-| 0.8 | Verify monochrome Finder icons on the Macintosh SE with System 6.0.5 | pending |
+| 0.8 | Verify monochrome Finder icons on the Macintosh SE with System 6.0.5 after correcting the bundle mapping | pending |
 
 ### Phase 1: sprites
 
@@ -213,5 +213,6 @@ and the expected music tempo were verified.
   Infinite Mac.
 - The Digger icon and distinct resource-file icons are included in the
   application bundle.
-- The user reports that color icon variants appear under System 7 but not
-  under System 6 on the SE; monochrome fallback verification remains pending.
+- The user reports that color icon variants appear under System 7 but no icons
+  appear under System 6 on the SE. The bundle now maps only `'ICN#'` and
+  `'FREF'` as required; monochrome fallback verification remains pending.
