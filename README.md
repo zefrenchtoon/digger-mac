@@ -12,7 +12,9 @@ A single 68000 application runs on both:
 Color QuickDraw is detected at launch and the matching graphics file is
 loaded. The application includes monochrome Finder icon resources for System 6
 and 4-bit color icons for System 7. Color icons display in System 7; System 6
-icon display is under investigation.
+icon display is under investigation. The Finder caches icon information in the
+volume's Desktop database, which may need rebuilding after installing an
+updated application.
 
 ## Project status
 

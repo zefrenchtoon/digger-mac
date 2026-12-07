@@ -75,7 +75,7 @@ Status values: `done`, `in progress`, `pending`, `deferred`.
 | 0.5 | `README.md` and this plan | done |
 | 0.6 | Run the skeleton in Mini vMac and Basilisk II | done |
 | 0.7 | Application and resource-file Finder icons | done |
-| 0.8 | Verify monochrome Finder icons on the Macintosh SE with System 6.0.5 after correcting the bundle mapping | pending |
+| 0.8 | Rebuild the System 6 Desktop database and verify monochrome Finder icons on the Macintosh SE | pending |
 
 ### Phase 1: sprites
 
@@ -214,5 +214,6 @@ and the expected music tempo were verified.
 - The Digger icon and distinct resource-file icons are included in the
   application bundle.
 - The user reports that color icon variants appear under System 7 but no icons
-  appear under System 6 on the SE. The bundle now maps only `'ICN#'` and
-  `'FREF'` as required; monochrome fallback verification remains pending.
+  appear under System 6 on the SE, although ResEdit shows the icon resources.
+  The bundle now maps only `'ICN#'` and `'FREF'` as required. Rebuilding the
+  volume's Desktop database is the next System 6 verification step.
