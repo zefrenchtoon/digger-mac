@@ -263,4 +263,6 @@ resources in `res/generated/finder_icons.r`. The original Digger icon is used
 for the application; the four resource files receive category-specific icons.
 Each icon has a 32x32 and 16x16 monochrome mask/bitmap and 4-bit color variant.
 `BNDL` and `FREF` resources associate IDs 128-132 with `APPL`, `DSND`, `DGBW`,
-`DGCL` and `DLVL`.
+`DGCL` and `DLVL`. The monochrome variants target System 6, while the 4-bit
+color variants are available to System 7. The monochrome fallback remains to
+be verified on System 6.

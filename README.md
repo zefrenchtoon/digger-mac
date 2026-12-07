@@ -10,7 +10,9 @@ A single 68000 application runs on both:
 | Macintosh IIsi | 68030 | 640x480, 256 colours | Color | 7.x |
 
 Color QuickDraw is detected at launch and the matching graphics file is
-loaded.
+loaded. The application includes monochrome Finder icon resources for System 6
+and 4-bit color icons for System 7. Display of the monochrome icons on the
+Macintosh SE remains to be verified.
 
 ## Project status
 
