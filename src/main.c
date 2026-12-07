@@ -24,6 +24,7 @@
 #include "platform/mac/mac_resfiles.h"
 #include "platform/mac/sound_test.h"
 #include "platform/mac/sprite_viewer.h"
+#include "platform/mac/mac_video.h"
 
 enum {
     kMenuBarID = 128,
@@ -31,15 +32,23 @@ enum {
     kMenuFile  = 129,
     kMenuGraphics = 130,
     kMenuSound = 131,
+    kMenuDisplay = 132,
     kItemAbout = 1,
     kItemQuit  = 1,
     kItemSpriteViewer = 1,
     kItemSoundTest = 1,
+    kItemVideoTest = 1,
+    kItemWindowed = 2,
+    kItemFullScreen = 3,
+    kItemScale1x = 4,
+    kItemScale15x = 5,
+    kItemScale2x = 6,
     kAlertAbout = 128,
     kAlertMissingFiles = 129,
     kAlertViewerError = 130,
     kAlertSoundError = 131,
-    kAlertLevelError = 132
+    kAlertLevelError = 132,
+    kAlertVideoError = 133
 };
 
 #define DIAG_WINDOW_WIDTH  400
@@ -51,6 +60,7 @@ static MacEnv     gEnv;
 static DiggerLevelPack gLevelPack;
 static OSErr      gLevelLoadError;
 static WindowPtr  gDiagWindow;
+static Handle     gMenuBar;
 static Boolean    gQuit;
 
 static void InitToolbox(void)
@@ -68,11 +78,155 @@ static void InitToolbox(void)
 
 static void SetupMenus(void)
 {
-    Handle menuBar = GetNewMBar(kMenuBarID);
+    MenuHandle displayMenu;
 
-    SetMenuBar(menuBar);
+    gMenuBar = GetNewMBar(kMenuBarID);
+    SetMenuBar(gMenuBar);
     AppendResMenu(GetMenuHandle(kMenuApple), 'DRVR');
+    displayMenu = GetMenuHandle(kMenuDisplay);
+    if (MacEnv_WantsColor(&gEnv)) {
+        DisableItem(displayMenu, kItemScale15x);
+    } else {
+        DisableItem(displayMenu, kItemScale2x);
+    }
     DrawMenuBar();
+}
+
+static void DrawVideoTestPattern(void)
+{
+    short width = MacVideo_GetWidth();
+    short height = MacVideo_GetHeight();
+    short i;
+
+    for (i = 0; i < 16; i++) {
+        Rect band;
+
+        SetRect(&band,
+                (short)((long)width * i / 16),
+                0,
+                (short)((long)width * (i + 1) / 16),
+                (short)(height / 2));
+        MacVideo_FillRect(&band, (unsigned char)i);
+    }
+    for (i = 0; i < 8; i++) {
+        Rect block;
+        short left = (short)((long)width * i / 8);
+        short right = (short)((long)width * (i + 1) / 8);
+        unsigned char value = (unsigned char)((i * 2 + 1) & 15);
+
+        SetRect(&block, left, (short)(height / 2), right, height);
+        MacVideo_FillRect(&block, value);
+    }
+    MacVideo_Present();
+}
+
+static void RestoreMenuBar(void)
+{
+    SetMenuBar(gMenuBar);
+    DrawMenuBar();
+}
+
+static void HideMenuBar(void)
+{
+    SetMenuBar(NULL);
+    DrawMenuBar();
+}
+
+static void OpenVideoTest(void)
+{
+    const ResFileInfo *graphics;
+    OSErr error;
+
+    if (MacVideo_GetWindow() != NULL) {
+        SelectWindow(MacVideo_GetWindow());
+        return;
+    }
+
+    graphics = ResFiles_Get(MacEnv_WantsColor(&gEnv) ?
+                            kResFileGraphicsColor : kResFileGraphicsBW);
+    HideMenuBar();
+    error = MacVideo_Open(MacEnv_WantsColor(&gEnv),
+                          gEnv.hasQDExtensions,
+                          gEnv.screenWidth, gEnv.screenHeight,
+                          graphics->refNum, true);
+    if (error != noErr) {
+        RestoreMenuBar();
+        Alert(kAlertVideoError, NULL);
+        return;
+    }
+    DrawVideoTestPattern();
+}
+
+static void SetVideoMode(Boolean fullScreen)
+{
+    OSErr error;
+
+    if (MacVideo_GetWindow() == NULL) {
+        return;
+    }
+
+    if (fullScreen) {
+        HideMenuBar();
+        error = MacVideo_SetMode(true);
+        if (error != noErr) {
+            RestoreMenuBar();
+        }
+    } else {
+        RestoreMenuBar();
+        error = MacVideo_SetMode(false);
+        if (error != noErr) {
+            HideMenuBar();
+        }
+    }
+    if (error != noErr) {
+        Alert(kAlertVideoError, NULL);
+    }
+}
+
+static void SetVideoScale(MacVideoScale scale)
+{
+    OSErr error;
+
+    if (MacVideo_GetWindow() == NULL ||
+        !MacVideo_ScaleSupported(MacEnv_WantsColor(&gEnv), scale)) {
+        return;
+    }
+
+    error = MacVideo_SetScale(scale);
+    if (error != noErr) {
+        Alert(kAlertVideoError, NULL);
+        return;
+    }
+    DrawVideoTestPattern();
+}
+
+static Boolean HandleVideoKey(const EventRecord *event)
+{
+    unsigned char character;
+
+    if (MacVideo_GetWindow() == NULL ||
+        FrontWindow() != MacVideo_GetWindow()) {
+        return false;
+    }
+
+    character = (unsigned char)(event->message & charCodeMask);
+    if (character == 0x1B) {
+        SetVideoMode(!MacVideo_IsFullScreen());
+        return true;
+    }
+    switch (character) {
+    case '1':
+        SetVideoScale(kMacVideoScale1x);
+        return true;
+    case '2':
+        SetVideoScale(kMacVideoScale15x);
+        return true;
+    case '3':
+        SetVideoScale(kMacVideoScale2x);
+        return true;
+    default:
+        return false;
+    }
 }
 
 static void DrawCLine(short line, const char *text)
@@ -205,6 +359,27 @@ static void DoMenuCommand(long menuResult)
         if (SoundTest_Open(gEnv.screenWidth, gEnv.screenHeight) != noErr) {
             Alert(kAlertSoundError, NULL);
         }
+    } else if (menuID == kMenuDisplay) {
+        switch (item) {
+        case kItemVideoTest:
+            OpenVideoTest();
+            break;
+        case kItemWindowed:
+            SetVideoMode(false);
+            break;
+        case kItemFullScreen:
+            SetVideoMode(true);
+            break;
+        case kItemScale1x:
+            SetVideoScale(kMacVideoScale1x);
+            break;
+        case kItemScale15x:
+            SetVideoScale(kMacVideoScale15x);
+            break;
+        case kItemScale2x:
+            SetVideoScale(kMacVideoScale2x);
+            break;
+        }
     }
     HiliteMenu(0);
 }
@@ -234,6 +409,9 @@ static void HandleMouseDown(EventRecord *event)
                 if (SoundTest_Close(window) != noErr) {
                     Alert(kAlertSoundError, NULL);
                 }
+            } else if (window == MacVideo_GetWindow()) {
+                MacVideo_Close(window);
+                RestoreMenuBar();
             } else {
                 SpriteViewer_Close(window);
             }
@@ -268,6 +446,9 @@ static void HandleEvent(EventRecord *event)
         if (SpriteViewer_HandleKey(event)) {
             break;
         }
+        if (HandleVideoKey(event)) {
+            break;
+        }
         if (event->modifiers & cmdKey) {
             DoMenuCommand(MenuKey((char)(event->message & charCodeMask)));
         }
@@ -282,6 +463,8 @@ static void HandleEvent(EventRecord *event)
             SpriteViewer_Draw(window);
         } else if (window == SoundTest_GetWindow()) {
             SoundTest_Draw(window);
+        } else if (window == MacVideo_GetWindow()) {
+            MacVideo_Draw(window);
         }
         EndUpdate(window);
         break;
@@ -345,6 +528,10 @@ int main(void)
     CreateDiagWindow();
     EventLoop();
 
+    if (MacVideo_GetWindow() != NULL) {
+        MacVideo_Close(MacVideo_GetWindow());
+        RestoreMenuBar();
+    }
     if (MacSound_Shutdown() != noErr) {
         Alert(kAlertSoundError, NULL);
     }

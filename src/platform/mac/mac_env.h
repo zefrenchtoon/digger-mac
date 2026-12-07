@@ -13,6 +13,7 @@ typedef struct MacEnv {
     short   systemVersion;   /* BCD, e.g. 0x0605 for System 6.0.5 */
     short   processor;       /* SysEnvirons processor code (env68000...) */
     Boolean hasColorQD;      /* Color QuickDraw present */
+    Boolean hasQDExtensions; /* NewGWorld and related QuickDraw calls */
     Boolean hasWaitNextEvent;
     Boolean hasGestalt;
     short   screenWidth;     /* main screen size in pixels */

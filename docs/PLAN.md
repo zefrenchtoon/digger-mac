@@ -125,11 +125,17 @@ and the expected music tempo were verified.
 
 | # | Step | Status |
 |---|---|---|
-| 4.1 | Video layer: 1-bit and 8-bit offscreen buffers, dirty rectangles, scale modes, fullscreen and window modes | pending |
+| 4.1 | Video layer: 1-bit and 8-bit offscreen buffers, dirty rectangles, scale modes, fullscreen and window modes | in progress |
 | 4.2 | Timing and input: original game speed, `GetKeys` polling, configurable keys | pending |
 | 4.3 | Port the game logic (`main`, `digger`, `bags`, `monster`, `scores`, `drawing`, `sprite`) | pending |
 | 4.4 | Menus, options dialog, preferences file, high scores, 2 players alternating | pending |
 | 4.5 | Performance tuning on 68000, validation on both emulators, documentation | pending |
+
+The `MacVideo` backend now provides 1-bit monochrome and 8-bit indexed-color
+offscreen buffers, coalesced dirty rectangles, and 1:1 presentation. The
+Display > Video Test screen exercises the buffers, target-specific scale
+modes, and full-screen/windowed transitions. Emulator verification remains
+open before this step can be marked complete.
 
 ### Phase 5: deferred features
 
@@ -143,8 +149,11 @@ and the expected music tempo were verified.
 
 - Avoid scaling with `CopyBits` at runtime on the SE: blit pre-scaled sprites
   with masks into an offscreen buffer and copy only dirty rectangles.
-- GWorlds require 32-bit QuickDraw; fall back to a manual `CGrafPort` and
-  `PixMap` when it is missing.
+- The monochrome video buffer uses a classic `BitMap`; the color buffer uses
+  an 8-bit `GWorld` with the graphics resource palette. Check for the
+  QuickDraw Extensions trap before creating color worlds.
+- Display buffers are allocated at the selected output scale, so `CopyBits`
+  presents them 1:1 instead of scaling during each frame.
 - The Sound Manager in System 6.0.5 is limited: keep effects short and use a
   single channel with priorities mirroring the original game.
 - Music playback uses a `TickCount` scheduler and immediate Sound Manager
@@ -218,3 +227,7 @@ and the expected music tempo were verified.
   clear, so the build sets `hasBundle`, clears `hasBeenInited`, and generates
   the required `DIGR` signature resource with ID 0. After rebuilding the
   Desktop database, monochrome icons appeared under System 6.0.5 on the SE.
+- `MacVideo` now allocates monochrome `BitMap` and 8-bit indexed-color
+  `GWorld` buffers, tracks dirty rectangles, and presents without runtime
+  scaling. Display > Video Test exposes the target-specific scale choices and
+  full-screen/windowed modes; Snow and Basilisk II verification remains.

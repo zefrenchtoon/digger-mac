@@ -9,7 +9,7 @@
 #include "Processes.r"
 
 resource 'MBAR' (128) {
-    { 128, 129, 130, 131 }
+    { 128, 129, 130, 131, 132 }
 };
 
 resource 'MENU' (128) {
@@ -38,6 +38,18 @@ resource 'MENU' (131) {
     131, textMenuProc, allEnabled, enabled, "Sound",
     {
         "Sound Test", noIcon, "T", noMark, plain
+    }
+};
+
+resource 'MENU' (132) {
+    132, textMenuProc, allEnabled, enabled, "Display",
+    {
+        "Video Test", noIcon, "D", noMark, plain;
+        "Windowed", noIcon, "W", noMark, plain;
+        "Full Screen", noIcon, "F", noMark, plain;
+        "1x Scale", noIcon, "1", noMark, plain;
+        "1.5x Scale", noIcon, "2", noMark, plain;
+        "2x Scale", noIcon, "3", noMark, plain
     }
 };
 
@@ -157,6 +169,29 @@ resource 'DITL' (132) {
         { 10, 20, 75, 320 },
         StaticText { disabled,
             "The level data is invalid or could not be loaded." }
+    }
+};
+
+resource 'ALRT' (133) {
+    { 60, 60, 180, 400 },
+    133,
+    {
+        OK, visible, sound1,
+        OK, visible, sound1,
+        OK, visible, sound1,
+        OK, visible, sound1
+    },
+    centerMainScreen
+};
+
+resource 'DITL' (133) {
+    {
+        { 85, 250, 105, 320 },
+        Button { enabled, "OK" };
+
+        { 10, 20, 75, 320 },
+        StaticText { disabled,
+            "The video buffer or display window could not be created." }
     }
 };
 

@@ -27,10 +27,14 @@ finally the game engine. Sprite, font, and title-screen resources are
 generated for both display modes. Sound effects and music sequences are
 stored in the separate sound resource file. The diagnostic window remains
 the launch screen. Choose **Graphics > Sprite Viewer** to browse the sprites,
-or **Sound > Sound Test** to audition effects and music. In the sound test,
+**Sound > Sound Test** to audition effects and music, or **Display > Video
+Test** to exercise the offscreen video backend. The video test starts
+full-screen; Escape switches between full-screen and windowed mode. Keys 1, 2,
+and 3 select the available scale modes. On the Macintosh SE, the choices are
+x1 and x1.5; on the Macintosh IIsi, they are x1 and x2. In the sound test,
 Left/Right selects effects, Up/Down selects music, Space plays an effect, M
 plays music, and S stops playback. Level resources are validated and loaded
-at launch.
+at launch. Game-engine implementation remains in progress.
 
 ## Distribution layout
 

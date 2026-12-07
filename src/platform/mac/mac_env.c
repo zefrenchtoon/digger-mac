@@ -42,6 +42,7 @@ void MacEnv_Detect(MacEnv *env)
     env->systemVersion = 0;
     env->processor = 0;
     env->hasColorQD = false;
+    env->hasQDExtensions = false;
 
     if (SysEnvirons(1, &world) == noErr) {
         env->machineType = world.machineType;
@@ -51,6 +52,7 @@ void MacEnv_Detect(MacEnv *env)
     }
 
     env->hasWaitNextEvent = TrapAvailable(_WaitNextEvent, kToolboxTrapType);
+    env->hasQDExtensions = TrapAvailable(_QDExtensions, kToolboxTrapType);
     env->hasGestalt = TrapAvailable(_Gestalt, kOSTrapType);
 
     bounds = qd.screenBits.bounds;
