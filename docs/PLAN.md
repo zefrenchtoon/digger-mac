@@ -156,8 +156,10 @@ Test draws sample sprites over the calibration pattern. Graphics > Level Test
 renders the first loaded map using its matching repeating background, original
 terrain-mask layout, bags, emeralds, and starting Digger. `MacGame` updates
 the preview Digger at the original frame interval and restores the pixels
-under its sprite between moves. The user verified movement on both target
-environments; terrain collision and excavation remain unimplemented.
+under its sprite between moves. Terrain is excavated incrementally using the
+original 5-by-6 sub-cell field representation; changed terrain is redrawn
+before the Digger sprite is blitted. The user verified movement on both target
+environments; the excavation rendering still needs emulator validation.
 
 ### Phase 5: deferred features
 
@@ -192,8 +194,9 @@ environments; terrain collision and excavation remain unimplemented.
   Space for player one, and W/A/S/Z plus Tab for player two. Preference
   storage is part of the options and preferences phase.
 - `MacGame` uses `MacTiming` and `MacInput` to move the Level Test Digger by
-  four horizontal or three vertical logical pixels per frame. The preview
-  does not yet enforce terrain collisions or excavate tunnels.
+  four horizontal or three vertical logical pixels per frame. Its 5-by-6
+  field masks are cleared incrementally to excavate terrain as the Digger
+  moves; bags and emeralds remain static.
 - The Sound Manager in System 6.0.5 is limited: keep effects short and use a
   single channel with priorities mirroring the original game.
 - Music playback uses a `TickCount` scheduler and immediate Sound Manager
@@ -289,6 +292,9 @@ environments; terrain collision and excavation remain unimplemented.
   restores its saved background pixels when it moves.
 - The user verified timed arrow-key movement on the Macintosh SE/System 6 and
   Macintosh IIsi/System 7.
+- `MacGame` now tracks terrain masks separately from level resources and
+  excavates them incrementally during movement. The updated terrain rendering
+  needs validation on both emulator targets.
 - The user reports that Level Test works on IIsi/System 7. SE/System 6 exposed
   incorrect mask flags in monochrome terrain resources; the converter and
   committed resources now mark these masks as terrain shapes. The user

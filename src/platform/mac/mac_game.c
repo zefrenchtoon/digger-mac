@@ -1,6 +1,6 @@
 /*
  * Digger for Macintosh 68k
- * Fixed-rate keyboard movement over a rendered level.
+ * Fixed-rate keyboard movement and terrain excavation.
  */
 
 #include "mac_game.h"
@@ -33,7 +33,19 @@ enum {
     kPlayerMinimumY = 18,
     kPlayerMaximumY = 180,
     kHorizontalStep = 4,
-    kVerticalStep = 3
+    kVerticalStep = 3,
+    kLevelCellWidth = 20,
+    kLevelCellHeight = 18,
+    kLevelCellOriginX = 12,
+    kLevelCellOriginY = 18,
+    kHorizontalFieldMask = 0x001F,
+    kVerticalFieldMask = 0x0FC0,
+    kFieldTerrainFlag = 0x2000
+};
+
+static const unsigned short kDigBitMasks[12] = {
+    0xFFFE, 0xFFFD, 0xFFFB, 0xFFF7, 0xFFEF, 0xFFDF,
+    0xFFBF, 0xFF7F, 0xFEFF, 0xFDFF, 0xFBFF, 0xF7FF
 };
 
 typedef enum MacGameDirection {
@@ -51,6 +63,9 @@ static short gPlayerWidth;
 static short gPlayerHeight;
 static short gPlayerSprite;
 static Rect gPlayerBounds;
+static const DiggerLevelPack *gLevelPack;
+static short gLevelIndex;
+static unsigned short gTerrainField[DIGGER_LEVEL_CELLS];
 static unsigned char gPlayerUnderlay[
     kMaximumPlayerWidth * kMaximumPlayerHeight];
 
@@ -187,6 +202,68 @@ static Boolean ReadDirection(const MacInputState *input,
     return true;
 }
 
+static Boolean ExcavateTerrain(MacGameDirection direction)
+{
+    short cellX = (short)((gPlayerX - kLevelCellOriginX) /
+                          kLevelCellWidth);
+    short cellY = (short)((gPlayerY - kLevelCellOriginY) /
+                          kLevelCellHeight);
+    short segmentX = (short)(((gPlayerX - kLevelCellOriginX) %
+                              kLevelCellWidth) / kHorizontalStep);
+    short segmentY = (short)(((gPlayerY - kLevelCellOriginY) %
+                              kLevelCellHeight) / kVerticalStep);
+    short bitIndex;
+    unsigned short directionMask;
+    unsigned short index;
+    unsigned short previous;
+
+    switch (direction) {
+    case kMacGameRight:
+        cellX++;
+        bitIndex = segmentX;
+        directionMask = kHorizontalFieldMask;
+        break;
+    case kMacGameUp:
+        segmentY--;
+        if (segmentY < 0) {
+            segmentY += 6;
+            cellY--;
+        }
+        bitIndex = (short)(6 + segmentY);
+        directionMask = kVerticalFieldMask;
+        break;
+    case kMacGameLeft:
+        segmentX--;
+        if (segmentX < 0) {
+            segmentX += 5;
+            cellX--;
+        }
+        bitIndex = segmentX;
+        directionMask = kHorizontalFieldMask;
+        break;
+    case kMacGameDown:
+        cellY++;
+        bitIndex = (short)(6 + segmentY);
+        directionMask = kVerticalFieldMask;
+        break;
+    default:
+        return false;
+    }
+
+    if (cellX < 0 || cellX >= DIGGER_LEVEL_WIDTH ||
+        cellY < 0 || cellY >= DIGGER_LEVEL_HEIGHT) {
+        return false;
+    }
+
+    index = (unsigned short)(cellY * DIGGER_LEVEL_WIDTH + cellX);
+    previous = gTerrainField[index];
+    gTerrainField[index] &= kDigBitMasks[bitIndex];
+    if ((gTerrainField[index] & directionMask) == 0) {
+        gTerrainField[index] &= (unsigned short)~kFieldTerrainFlag;
+    }
+    return gTerrainField[index] != previous;
+}
+
 Boolean MacGame_IsActive(void)
 {
     return gActive;
@@ -197,8 +274,21 @@ OSErr MacGame_Start(const DiggerLevelPack *pack, short levelIndex)
     OSErr error;
 
     MacGame_Stop();
-    error = MacLevelRenderer_Draw(pack, levelIndex);
+    if (pack == NULL || levelIndex < 0 ||
+        levelIndex >= pack->levelCount ||
+        pack->levelCount > DIGGER_LEVEL_COUNT) {
+        return paramErr;
+    }
+    gLevelPack = pack;
+    gLevelIndex = levelIndex;
+    error = MacLevelRenderer_InitField(
+        pack->maps[levelIndex], gTerrainField);
+    if (error == noErr) {
+        error = MacLevelRenderer_Draw(
+            pack, levelIndex, gTerrainField);
+    }
     if (error != noErr) {
+        gLevelPack = NULL;
         return error;
     }
 
@@ -223,6 +313,7 @@ void MacGame_Stop(void)
 {
     gActive = false;
     gUnderlayValid = false;
+    gLevelPack = NULL;
 }
 
 OSErr MacGame_Update(void)
@@ -231,6 +322,7 @@ OSErr MacGame_Update(void)
     MacGameDirection direction;
     short nextX = gPlayerX;
     short nextY = gPlayerY;
+    Boolean terrainChanged = false;
     OSErr error;
 
     if (!gActive) {
@@ -269,10 +361,22 @@ OSErr MacGame_Update(void)
         return noErr;
     }
 
-    RestorePlayerUnderlay();
+    if (nextX != gPlayerX || nextY != gPlayerY) {
+        terrainChanged = ExcavateTerrain(direction);
+    }
     gPlayerX = nextX;
     gPlayerY = nextY;
     gPlayerSprite = SpriteForDirection(direction);
+    if (terrainChanged) {
+        error = MacLevelRenderer_Draw(
+            gLevelPack, gLevelIndex, gTerrainField);
+        if (error != noErr) {
+            gUnderlayValid = false;
+            return error;
+        }
+    } else {
+        RestorePlayerUnderlay();
+    }
     SetPlayerBounds();
     CapturePlayerUnderlay();
     error = MacSprites_Draw(gPlayerSprite, gPlayerX, gPlayerY);

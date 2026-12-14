@@ -38,16 +38,19 @@ plays music, and S stops playback. **Graphics > Level Test** draws the first
 loaded level with its background tiles, terrain masks, bags, emeralds, and
 starting Digger. Arrow keys move the preview Digger at the fixed game-frame
 rate; movement has been verified on the Macintosh SE/System 6 and
-Macintosh IIsi/System 7. Terrain collision and digging are not implemented
-yet. Level resources are validated and loaded at launch. Game-engine
-implementation remains in progress.
+Macintosh IIsi/System 7. The Digger now excavates terrain as it moves; this
+new rendering behavior still needs emulator validation. Bags and emeralds
+remain static level objects. Level resources are validated and loaded at
+launch. Game-engine implementation remains in progress.
 
-## Development note
+## AI disclaimer
 
-This is primarily a hobby project. The maintainer's main experience is with
-Java and TypeScript/HTML5, with limited background in C/C++ and the classic
-Macintosh Toolbox; AI assistance is used to help explore and implement this
-port.
+I rely on generative AI for a substantial part of this project's research,
+design, and implementation. I am primarily a Java and TypeScript/HTML5
+developer, with very limited knowledge of C/C++ and the classic Macintosh
+Toolbox. This is mainly a hobby project for fun. AI-generated code and advice
+can be wrong, so changes need validation on the target environments where
+possible.
 
 ## Distribution layout
 

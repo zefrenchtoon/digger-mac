@@ -61,20 +61,10 @@ static OSErr DrawBottomBlob(short x, short y)
     return MacSprites_Draw(kBottomBlobSprite, x - 4, y + 15);
 }
 
-static OSErr DrawField(const unsigned char *map)
+static OSErr DrawField(unsigned short field[DIGGER_LEVEL_CELLS])
 {
-    unsigned short field[DIGGER_LEVEL_CELLS];
     short x;
     short y;
-
-    for (x = 0; x < DIGGER_LEVEL_WIDTH; x++) {
-        for (y = 0; y < DIGGER_LEVEL_HEIGHT; y++) {
-            unsigned short index =
-                (unsigned short)(y * DIGGER_LEVEL_WIDTH + x);
-
-            field[index] = FieldValue(map[index]);
-        }
-    }
 
     for (x = 0; x < DIGGER_LEVEL_WIDTH; x++) {
         for (y = 0; y < DIGGER_LEVEL_HEIGHT; y++) {
@@ -138,6 +128,21 @@ static OSErr DrawField(const unsigned char *map)
     return noErr;
 }
 
+OSErr MacLevelRenderer_InitField(const unsigned char *map,
+                                 unsigned short field[DIGGER_LEVEL_CELLS])
+{
+    short index;
+
+    if (map == NULL || field == NULL) {
+        return paramErr;
+    }
+
+    for (index = 0; index < DIGGER_LEVEL_CELLS; index++) {
+        field[index] = FieldValue(map[index]);
+    }
+    return noErr;
+}
+
 static OSErr DrawMapObjects(const unsigned char *map)
 {
     short x;
@@ -169,7 +174,8 @@ static OSErr DrawMapObjects(const unsigned char *map)
     return noErr;
 }
 
-OSErr MacLevelRenderer_Draw(const DiggerLevelPack *pack, short levelIndex)
+OSErr MacLevelRenderer_Draw(const DiggerLevelPack *pack, short levelIndex,
+                            unsigned short field[DIGGER_LEVEL_CELLS])
 {
     Rect bounds;
     short x;
@@ -179,7 +185,7 @@ OSErr MacLevelRenderer_Draw(const DiggerLevelPack *pack, short levelIndex)
     if (pack == NULL || levelIndex < 0 ||
         levelIndex >= pack->levelCount ||
         pack->levelCount > DIGGER_LEVEL_COUNT ||
-        MacVideo_GetPixels() == NULL) {
+        field == NULL || MacVideo_GetPixels() == NULL) {
         return paramErr;
     }
 
@@ -197,7 +203,7 @@ OSErr MacLevelRenderer_Draw(const DiggerLevelPack *pack, short levelIndex)
         }
     }
 
-    error = DrawField(pack->maps[levelIndex]);
+    error = DrawField(field);
     if (error != noErr) {
         return error;
     }
