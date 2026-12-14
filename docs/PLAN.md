@@ -150,8 +150,8 @@ Phase 4.3 includes `MacSprites`, a resource-backed renderer that selects the
 pre-scaled sprite variant, applies transparency or terrain-shape masks, clips
 to the video buffer, and marks the affected rectangle dirty. Display > Video
 Test draws sample sprites over the calibration pattern. Graphics > Level Test
-renders the first loaded map using its matching repeating background and the
-original terrain-mask layout.
+renders the first loaded map using its matching repeating background, original
+terrain-mask layout, bags, emeralds, and starting Digger.
 
 ### Phase 5: deferred features
 
@@ -278,5 +278,5 @@ original terrain-mask layout.
   terrain masks; Graphics > Level Test provides an isolated rendering check.
 - The user reports that Level Test works on IIsi/System 7. SE/System 6 exposed
   incorrect mask flags in monochrome terrain resources; the converter and
-  committed resources now mark these masks as terrain shapes. SE verification
-  remains pending.
+  committed resources now mark these masks as terrain shapes. The user
+  verified the correction on SE/System 6.

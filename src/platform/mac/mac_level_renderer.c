@@ -17,13 +17,18 @@ enum {
     kLeftBlobSprite = 81,
     kTopBlobSprite = 82,
     kBottomBlobSprite = 83,
+    kEmeraldSprite = 0,
+    kBagSprite = 1,
+    kStartingDiggerSprite = 23,
     kLogicalWidth = 320,
     kLogicalHeight = 200,
     kBackgroundTop = 14,
     kBackgroundTileWidth = 20,
     kBackgroundTileHeight = 4,
     kCellWidth = 20,
-    kCellHeight = 18
+    kCellHeight = 18,
+    kStartingDiggerCellX = 7,
+    kStartingDiggerCellY = 9
 };
 
 static unsigned short FieldValue(unsigned char cell)
@@ -136,6 +141,40 @@ static OSErr DrawField(const unsigned char *map)
     return noErr;
 }
 
+static OSErr DrawMapObjects(const unsigned char *map)
+{
+    short x;
+    short y;
+
+    for (x = 0; x < DIGGER_LEVEL_WIDTH; x++) {
+        for (y = 0; y < DIGGER_LEVEL_HEIGHT; y++) {
+            unsigned short index =
+                (unsigned short)(y * DIGGER_LEVEL_WIDTH + x);
+            short pixelX = (short)(x * kCellWidth + 12);
+            short pixelY = (short)(y * kCellHeight + 18);
+            OSErr error;
+
+            if (map[index] == 'B') {
+                error = MacSprites_Draw(kBagSprite, pixelX, pixelY);
+                if (error != noErr) {
+                    return error;
+                }
+            } else if (map[index] == 'C') {
+                error = MacSprites_Draw(kEmeraldSprite, pixelX,
+                                        (short)(pixelY + 3));
+                if (error != noErr) {
+                    return error;
+                }
+            }
+        }
+    }
+
+    return MacSprites_Draw(
+        kStartingDiggerSprite,
+        (short)(kStartingDiggerCellX * kCellWidth + 12),
+        (short)(kStartingDiggerCellY * kCellHeight + 18));
+}
+
 OSErr MacLevelRenderer_Draw(const DiggerLevelPack *pack, short levelIndex)
 {
     Rect bounds;
@@ -164,5 +203,9 @@ OSErr MacLevelRenderer_Draw(const DiggerLevelPack *pack, short levelIndex)
         }
     }
 
-    return DrawField(pack->maps[levelIndex]);
+    error = DrawField(pack->maps[levelIndex]);
+    if (error != noErr) {
+        return error;
+    }
+    return DrawMapObjects(pack->maps[levelIndex]);
 }

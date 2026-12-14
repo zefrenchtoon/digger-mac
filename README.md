@@ -35,9 +35,9 @@ select the available scale modes. On the Macintosh SE, the choices are x1 and
 x1.5; on the Macintosh IIsi, they are x1 and x2. In the sound test,
 Left/Right selects effects, Up/Down selects music, Space plays an effect, M
 plays music, and S stops playback. **Graphics > Level Test** draws the first
-loaded level with its background tiles and terrain masks. Level resources are
-validated and loaded at launch. Game-engine implementation remains in
-progress.
+loaded level with its background tiles, terrain masks, bags, emeralds, and
+starting Digger. Level resources are validated and loaded at launch.
+Game-engine implementation remains in progress.
 
 ## Distribution layout
 
