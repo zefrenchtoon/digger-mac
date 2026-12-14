@@ -459,7 +459,11 @@ def _make_bw_sprites(
                 if (mask_width, mask_height) != (width, height):
                     raise ValueError(f"Scaled CGA mask dimensions differ for {spec.name}")
                 mask_data = pack_1bpp_rows(scaled_mask, width, height)
-                mask_kind = FLAG_MASK_TRANSPARENCY
+                mask_kind = (
+                    FLAG_MASK_SHAPE
+                    if 80 <= spec.index <= 85
+                    else FLAG_MASK_TRANSPARENCY
+                )
             else:
                 mask_data = None
                 mask_kind = 0

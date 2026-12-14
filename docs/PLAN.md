@@ -276,3 +276,7 @@ original terrain-mask layout.
   transparency and terrain-shape masks into the offscreen video buffer.
 - `MacLevelRenderer` draws the first loaded level's repeating background and
   terrain masks; Graphics > Level Test provides an isolated rendering check.
+- The user reports that Level Test works on IIsi/System 7. SE/System 6 exposed
+  incorrect mask flags in monochrome terrain resources; the converter and
+  committed resources now mark these masks as terrain shapes. SE verification
+  remains pending.

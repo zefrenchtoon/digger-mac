@@ -5,6 +5,8 @@ import unittest
 from pathlib import Path
 
 from tools.spr2rez import (
+    SpriteSpec,
+    _make_bw_sprites,
     decode_rle4_bitmap,
     decode_rle4_bitmap_bytes,
     generate,
@@ -118,6 +120,52 @@ class Spr2RezTests(unittest.TestCase):
         self.assertEqual((width, height), (3, 3))
         self.assertEqual(scaled, bytes((0, 0, 1, 0, 0, 1, 2, 2, 3)))
         self.assertEqual(pack_1bpp_rows([1, 0, 1], 3, 1), b"\xA0")
+
+    def test_bw_mask_only_sprites_preserve_shape_mask_semantics(self):
+        specs = [
+            SpriteSpec(80, "rightblob", 2, 18),
+            SpriteSpec(81, "leftblob", 2, 18),
+            SpriteSpec(82, "topblob", 6, 6),
+            SpriteSpec(83, "bottomblob", 6, 6),
+            SpriteSpec(84, "furryblob", 6, 8),
+            SpriteSpec(85, "squareblob", 6, 6),
+            SpriteSpec(86, "edigger", 4, 15),
+        ]
+        resources, _, _ = _make_bw_sprites(
+            specs, [bytes(1024) for _ in specs], ()
+        )
+        rez_text = "\n".join(
+            line for resource in resources for line in resource
+        )
+
+        for sprite_index in range(80, 87):
+            expected_flags = 0x000A if sprite_index < 86 else 0x0006
+            for variant in range(2):
+                payload = read_resource(
+                    rez_text,
+                    "DSPR",
+                    128 + sprite_index * 2 + variant,
+                )
+                header = struct.unpack_from(">HHHHHHHH", payload)
+                self.assertEqual(header[7], expected_flags)
+                self.assertEqual(
+                    len(payload),
+                    16 + ((header[4] + 7) // 8) * header[5],
+                )
+
+        committed_bw_text = (
+            PROJECT_ROOT / "res" / "generated" / "graphics_bw_sprites.r"
+        ).read_text(encoding="ascii")
+        for sprite_index in range(80, 86):
+            for variant in range(2):
+                payload = read_resource(
+                    committed_bw_text,
+                    "DSPR",
+                    128 + sprite_index * 2 + variant,
+                )
+                self.assertEqual(
+                    struct.unpack_from(">HHHHHHHH", payload)[7], 0x000A
+                )
 
     @unittest.skipUnless(
         SPRITE_SOURCES_AVAILABLE, "Original sprite sources are not available"
