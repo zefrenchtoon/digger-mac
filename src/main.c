@@ -19,12 +19,14 @@
 #include <string.h>
 
 #include "platform/mac/mac_env.h"
+#include "platform/mac/mac_input.h"
 #include "platform/mac/mac_levels.h"
 #include "platform/mac/mac_sound.h"
 #include "platform/mac/mac_resfiles.h"
 #include "platform/mac/sound_test.h"
 #include "platform/mac/sprite_viewer.h"
 #include "platform/mac/mac_video.h"
+#include "platform/mac/mac_timing.h"
 
 enum {
     kMenuBarID = 128,
@@ -490,6 +492,8 @@ int main(void)
 
     InitToolbox();
     MacEnv_Detect(&gEnv);
+    MacInput_Init();
+    MacTiming_Init();
     SetupMenus();
 
     if (!ResFiles_OpenAll(MacEnv_WantsColor(&gEnv))) {

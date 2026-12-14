@@ -126,7 +126,7 @@ and the expected music tempo were verified.
 | # | Step | Status |
 |---|---|---|
 | 4.1 | Video layer: 1-bit and 8-bit offscreen buffers, dirty rectangles, scale modes, fullscreen and window modes | in progress |
-| 4.2 | Timing and input: original game speed, `GetKeys` polling, configurable keys | pending |
+| 4.2 | Timing and input: original game speed, `GetKeys` polling, configurable keys | in progress |
 | 4.3 | Port the game logic (`main`, `digger`, `bags`, `monster`, `scores`, `drawing`, `sprite`) | pending |
 | 4.4 | Menus, options dialog, preferences file, high scores, 2 players alternating | pending |
 | 4.5 | Performance tuning on 68000, validation on both emulators, documentation | pending |
@@ -142,6 +142,11 @@ the menu bar, avoiding the null-menu path implicated by the System 6 bomb
 report and keeping menu commands available. Command-W is handled directly as
 an additional full-screen-to-windowed shortcut. Recheck both emulator targets
 before marking the video layer complete.
+
+Phase 4.2 now has a fixed-rate Macintosh tick scheduler based on the original
+game's 70 Hz timer units and default frame duration, plus a `GetKeys` adapter
+with configurable bindings for both players. Hooking these services into the
+game loop and persisting custom keys remain future work.
 
 ### Phase 5: deferred features
 
@@ -163,6 +168,13 @@ before marking the video layer complete.
 - Full-screen windows occupy the display area below the classic menu bar;
   retaining the menu bar keeps the display commands available and avoids
   replacing the current menu bar with a null handle.
+- The original timer uses 17,094 units per 70 Hz refresh and defaults to
+  80,000 units per game frame. `MacTiming` converts those intervals to the
+  60 Hz Macintosh tick clock with a fractional accumulator.
+- `MacInput` polls the hardware key map and provides configurable scan-code
+  bindings for two alternating players. Defaults are the arrow keys plus
+  Space for player one, and W/A/S/Z plus Tab for player two. Preference
+  storage is part of the options and preferences phase.
 - The Sound Manager in System 6.0.5 is limited: keep effects short and use a
   single channel with priorities mirroring the original game.
 - Music playback uses a `TickCount` scheduler and immediate Sound Manager
@@ -243,3 +255,6 @@ before marking the video layer complete.
 - The video test keeps the menu bar visible in both modes and handles
   Command-W directly to return from full-screen to windowed mode. System 6
   emulator verification of the startup bomb fix remains pending.
+- `MacTiming` converts the original 70 Hz timing units to Macintosh ticks
+  without accumulating fractional-frame drift. `MacInput` polls `GetKeys`
+  and exposes configurable bindings for both players.
