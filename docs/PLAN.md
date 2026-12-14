@@ -125,28 +125,31 @@ and the expected music tempo were verified.
 
 | # | Step | Status |
 |---|---|---|
-| 4.1 | Video layer: 1-bit and 8-bit offscreen buffers, dirty rectangles, scale modes, fullscreen and window modes | in progress |
+| 4.1 | Video layer: 1-bit and 8-bit offscreen buffers, dirty rectangles, scale modes, fullscreen and window modes | done |
 | 4.2 | Timing and input: original game speed, `GetKeys` polling, configurable keys | in progress |
-| 4.3 | Port the game logic (`main`, `digger`, `bags`, `monster`, `scores`, `drawing`, `sprite`) | pending |
+| 4.3 | Port the game logic (`main`, `digger`, `bags`, `monster`, `scores`, `drawing`, `sprite`) | in progress |
 | 4.4 | Menus, options dialog, preferences file, high scores, 2 players alternating | pending |
 | 4.5 | Performance tuning on 68000, validation on both emulators, documentation | pending |
 
-The `MacVideo` backend now provides 1-bit monochrome and 8-bit indexed-color
+The `MacVideo` backend provides 1-bit monochrome and 8-bit indexed-color
 offscreen buffers, coalesced dirty rectangles, and 1:1 presentation. The
-Display > Video Test screen exercises the buffers, target-specific scale
-modes, and full-screen/windowed transitions. Emulator verification remains
-open before this step can be marked complete.
+user verified Display > Video Test, target-specific scale modes, and
+full-screen/windowed transitions on the Macintosh SE/System 6 and
+Macintosh IIsi/System 7.
 
-The full-screen test window now starts below the menu bar instead of removing
-the menu bar, avoiding the null-menu path implicated by the System 6 bomb
-report and keeping menu commands available. Command-W is handled directly as
-an additional full-screen-to-windowed shortcut. Recheck both emulator targets
-before marking the video layer complete.
+The full-screen test window starts below the menu bar instead of removing the
+menu bar, keeping menu commands available on both systems. Command-W is
+handled directly as an additional full-screen-to-windowed shortcut.
 
 Phase 4.2 now has a fixed-rate Macintosh tick scheduler based on the original
 game's 70 Hz timer units and default frame duration, plus a `GetKeys` adapter
 with configurable bindings for both players. Hooking these services into the
 game loop and persisting custom keys remain future work.
+
+Phase 4.3 has started with `MacSprites`, a resource-backed renderer that
+selects the pre-scaled sprite variant, applies transparency masks, clips to
+the video buffer, and marks the affected rectangle dirty. Display > Video
+Test draws sample sprites over the calibration pattern.
 
 ### Phase 5: deferred features
 
@@ -168,6 +171,10 @@ game loop and persisting custom keys remain future work.
 - Full-screen windows occupy the display area below the classic menu bar;
   retaining the menu bar keeps the display commands available and avoids
   replacing the current menu bar with a null handle.
+- `MacSprites` draws logical game coordinates with pre-scaled resource
+  variants. 1-bit pixels are MSB-first; indexed-color pixels use the palette
+  in the color graphics resource. Transparency masks leave destination pixels
+  unchanged, and each blit adds its clipped bounds to the dirty-region list.
 - The original timer uses 17,094 units per 70 Hz refresh and defaults to
   80,000 units per game frame. `MacTiming` converts those intervals to the
   60 Hz Macintosh tick clock with a fractional accumulator.
@@ -253,8 +260,10 @@ game loop and persisting custom keys remain future work.
   scaling. Display > Video Test exposes the target-specific scale choices and
   full-screen/windowed modes; Snow and Basilisk II verification remains.
 - The video test keeps the menu bar visible in both modes and handles
-  Command-W directly to return from full-screen to windowed mode. System 6
-  emulator verification of the startup bomb fix remains pending.
+  Command-W directly to return from full-screen to windowed mode. The user
+  verified video tests on Snow/System 6 and Basilisk II/System 7.
 - `MacTiming` converts the original 70 Hz timing units to Macintosh ticks
   without accumulating fractional-frame drift. `MacInput` polls `GetKeys`
   and exposes configurable bindings for both players.
+- `MacSprites` blits pre-scaled monochrome and indexed-color sprites with
+  transparency masks into the offscreen video buffer.

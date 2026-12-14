@@ -21,6 +21,7 @@
 #include "platform/mac/mac_env.h"
 #include "platform/mac/mac_input.h"
 #include "platform/mac/mac_levels.h"
+#include "platform/mac/mac_sprites.h"
 #include "platform/mac/mac_sound.h"
 #include "platform/mac/mac_resfiles.h"
 #include "platform/mac/sound_test.h"
@@ -92,11 +93,12 @@ static void SetupMenus(void)
     DrawMenuBar();
 }
 
-static void DrawVideoTestPattern(void)
+static OSErr DrawVideoTestPattern(void)
 {
     short width = MacVideo_GetWidth();
     short height = MacVideo_GetHeight();
     short i;
+    OSErr error;
 
     for (i = 0; i < 16; i++) {
         Rect band;
@@ -117,7 +119,17 @@ static void DrawVideoTestPattern(void)
         SetRect(&block, left, (short)(height / 2), right, height);
         MacVideo_FillRect(&block, value);
     }
+
+    error = MacSprites_Draw(0, 20, 20);
+    if (error != noErr) {
+        return error;
+    }
+    error = MacSprites_Draw(21, 120, 60);
+    if (error != noErr) {
+        return error;
+    }
     MacVideo_Present();
+    return noErr;
 }
 
 static void OpenVideoTest(void)
@@ -140,7 +152,15 @@ static void OpenVideoTest(void)
         Alert(kAlertVideoError, NULL);
         return;
     }
-    DrawVideoTestPattern();
+    error = MacSprites_Init(graphics->refNum);
+    if (error == noErr) {
+        error = DrawVideoTestPattern();
+    }
+    if (error != noErr) {
+        MacSprites_Close();
+        MacVideo_Close(MacVideo_GetWindow());
+        Alert(kAlertVideoError, NULL);
+    }
 }
 
 static void SetVideoMode(Boolean fullScreen)
@@ -171,7 +191,10 @@ static void SetVideoScale(MacVideoScale scale)
         Alert(kAlertVideoError, NULL);
         return;
     }
-    DrawVideoTestPattern();
+    error = DrawVideoTestPattern();
+    if (error != noErr) {
+        Alert(kAlertVideoError, NULL);
+    }
 }
 
 static Boolean HandleVideoKey(const EventRecord *event)
@@ -389,6 +412,7 @@ static void HandleMouseDown(EventRecord *event)
                     Alert(kAlertSoundError, NULL);
                 }
             } else if (window == MacVideo_GetWindow()) {
+                MacSprites_Close();
                 MacVideo_Close(window);
             } else {
                 SpriteViewer_Close(window);
@@ -509,6 +533,7 @@ int main(void)
     EventLoop();
 
     if (MacVideo_GetWindow() != NULL) {
+        MacSprites_Close();
         MacVideo_Close(MacVideo_GetWindow());
     }
     if (MacSound_Shutdown() != noErr) {

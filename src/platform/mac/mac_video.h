@@ -25,6 +25,7 @@ void MacVideo_Close(WindowPtr window);
 WindowPtr MacVideo_GetWindow(void);
 Boolean MacVideo_IsFullScreen(void);
 Boolean MacVideo_ScaleSupported(Boolean useColor, MacVideoScale scale);
+MacVideoScale MacVideo_GetScale(void);
 short MacVideo_GetWidth(void);
 short MacVideo_GetHeight(void);
 short MacVideo_GetRowBytes(void);

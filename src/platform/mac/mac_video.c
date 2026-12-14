@@ -394,6 +394,11 @@ Boolean MacVideo_ScaleSupported(Boolean useColor, MacVideoScale scale)
                       scale == kMacVideoScale15x;
 }
 
+MacVideoScale MacVideo_GetScale(void)
+{
+    return gScale;
+}
+
 short MacVideo_GetWidth(void)
 {
     return gBuffer.width;

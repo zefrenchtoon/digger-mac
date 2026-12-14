@@ -130,6 +130,7 @@ set(DIGGER_SOURCES
     src/platform/mac/mac_sound.c
     src/platform/mac/mac_resfiles.c
     src/platform/mac/sound_test.c
+    src/platform/mac/mac_sprites.c
     src/platform/mac/sprite_viewer.c
 )
 
