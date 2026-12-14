@@ -126,7 +126,7 @@ and the expected music tempo were verified.
 | # | Step | Status |
 |---|---|---|
 | 4.1 | Video layer: 1-bit and 8-bit offscreen buffers, dirty rectangles, scale modes, fullscreen and window modes | done |
-| 4.2 | Timing and input: original game speed, `GetKeys` polling, configurable keys | in progress |
+| 4.2 | Timing and input: original game speed, `GetKeys` polling, configurable keys | done |
 | 4.3 | Port the game logic (`main`, `digger`, `bags`, `monster`, `scores`, `drawing`, `sprite`) | in progress |
 | 4.4 | Menus, options dialog, preferences file, high scores, 2 players alternating | pending |
 | 4.5 | Performance tuning on 68000, validation on both emulators, documentation | pending |
@@ -141,11 +141,13 @@ The full-screen test window starts below the menu bar instead of removing the
 menu bar, keeping menu commands available on both systems. Command-W is
 handled directly as an additional full-screen-to-windowed shortcut.
 
-Phase 4.2 now has a fixed-rate Macintosh tick scheduler based on the original
-game's 70 Hz timer units and default frame duration, plus a `GetKeys` adapter
-with configurable bindings for both players. Graphics > Level Test uses these
-services to move the preview Digger with the arrow keys. Custom key persistence
-and full game-loop integration remain future work.
+Phase 4.2 is complete: a fixed-rate Macintosh tick scheduler based on the
+original game's 70 Hz timer units and default frame duration, plus a `GetKeys`
+adapter with configurable bindings for both players. Graphics > Level Test
+uses these services to move the preview Digger with the arrow keys; the user
+verified movement on the Macintosh SE/System 6 and Macintosh IIsi/System 7.
+Custom key persistence and integration into the complete gameplay loop remain
+future work.
 
 Phase 4.3 includes `MacSprites`, a resource-backed renderer that selects the
 pre-scaled sprite variant, applies transparency or terrain-shape masks, clips
@@ -154,8 +156,8 @@ Test draws sample sprites over the calibration pattern. Graphics > Level Test
 renders the first loaded map using its matching repeating background, original
 terrain-mask layout, bags, emeralds, and starting Digger. `MacGame` updates
 the preview Digger at the original frame interval and restores the pixels
-under its sprite between moves; terrain collision and excavation remain
-unimplemented.
+under its sprite between moves. The user verified movement on both target
+environments; terrain collision and excavation remain unimplemented.
 
 ### Phase 5: deferred features
 
@@ -285,6 +287,8 @@ unimplemented.
   terrain masks; Graphics > Level Test provides an isolated rendering check.
 - `MacGame` adds fixed-rate arrow-key movement for the Level Test Digger and
   restores its saved background pixels when it moves.
+- The user verified timed arrow-key movement on the Macintosh SE/System 6 and
+  Macintosh IIsi/System 7.
 - The user reports that Level Test works on IIsi/System 7. SE/System 6 exposed
   incorrect mask flags in monochrome terrain resources; the converter and
   committed resources now mark these masks as terrain shapes. The user

@@ -37,9 +37,17 @@ Left/Right selects effects, Up/Down selects music, Space plays an effect, M
 plays music, and S stops playback. **Graphics > Level Test** draws the first
 loaded level with its background tiles, terrain masks, bags, emeralds, and
 starting Digger. Arrow keys move the preview Digger at the fixed game-frame
-rate; terrain collision and digging are not implemented yet. Level resources
-are validated and loaded at launch. Game-engine implementation remains in
-progress.
+rate; movement has been verified on the Macintosh SE/System 6 and
+Macintosh IIsi/System 7. Terrain collision and digging are not implemented
+yet. Level resources are validated and loaded at launch. Game-engine
+implementation remains in progress.
+
+## Development note
+
+This is primarily a hobby project. The maintainer's main experience is with
+Java and TypeScript/HTML5, with limited background in C/C++ and the classic
+Macintosh Toolbox; AI assistance is used to help explore and implement this
+port.
 
 ## Distribution layout
 
