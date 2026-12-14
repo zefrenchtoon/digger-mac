@@ -60,7 +60,6 @@ static MacEnv     gEnv;
 static DiggerLevelPack gLevelPack;
 static OSErr      gLevelLoadError;
 static WindowPtr  gDiagWindow;
-static Handle     gMenuBar;
 static Boolean    gQuit;
 
 static void InitToolbox(void)
@@ -80,8 +79,7 @@ static void SetupMenus(void)
 {
     MenuHandle displayMenu;
 
-    gMenuBar = GetNewMBar(kMenuBarID);
-    SetMenuBar(gMenuBar);
+    SetMenuBar(GetNewMBar(kMenuBarID));
     AppendResMenu(GetMenuHandle(kMenuApple), 'DRVR');
     displayMenu = GetMenuHandle(kMenuDisplay);
     if (MacEnv_WantsColor(&gEnv)) {
@@ -120,18 +118,6 @@ static void DrawVideoTestPattern(void)
     MacVideo_Present();
 }
 
-static void RestoreMenuBar(void)
-{
-    SetMenuBar(gMenuBar);
-    DrawMenuBar();
-}
-
-static void HideMenuBar(void)
-{
-    SetMenuBar(NULL);
-    DrawMenuBar();
-}
-
 static void OpenVideoTest(void)
 {
     const ResFileInfo *graphics;
@@ -144,13 +130,11 @@ static void OpenVideoTest(void)
 
     graphics = ResFiles_Get(MacEnv_WantsColor(&gEnv) ?
                             kResFileGraphicsColor : kResFileGraphicsBW);
-    HideMenuBar();
     error = MacVideo_Open(MacEnv_WantsColor(&gEnv),
                           gEnv.hasQDExtensions,
                           gEnv.screenWidth, gEnv.screenHeight,
                           graphics->refNum, true);
     if (error != noErr) {
-        RestoreMenuBar();
         Alert(kAlertVideoError, NULL);
         return;
     }
@@ -165,19 +149,7 @@ static void SetVideoMode(Boolean fullScreen)
         return;
     }
 
-    if (fullScreen) {
-        HideMenuBar();
-        error = MacVideo_SetMode(true);
-        if (error != noErr) {
-            RestoreMenuBar();
-        }
-    } else {
-        RestoreMenuBar();
-        error = MacVideo_SetMode(false);
-        if (error != noErr) {
-            HideMenuBar();
-        }
-    }
+    error = MacVideo_SetMode(fullScreen);
     if (error != noErr) {
         Alert(kAlertVideoError, NULL);
     }
@@ -210,6 +182,11 @@ static Boolean HandleVideoKey(const EventRecord *event)
     }
 
     character = (unsigned char)(event->message & charCodeMask);
+    if ((event->modifiers & cmdKey) &&
+        (character == 'w' || character == 'W')) {
+        SetVideoMode(false);
+        return true;
+    }
     if (character == 0x1B) {
         SetVideoMode(!MacVideo_IsFullScreen());
         return true;
@@ -411,7 +388,6 @@ static void HandleMouseDown(EventRecord *event)
                 }
             } else if (window == MacVideo_GetWindow()) {
                 MacVideo_Close(window);
-                RestoreMenuBar();
             } else {
                 SpriteViewer_Close(window);
             }
@@ -530,7 +506,6 @@ int main(void)
 
     if (MacVideo_GetWindow() != NULL) {
         MacVideo_Close(MacVideo_GetWindow());
-        RestoreMenuBar();
     }
     if (MacSound_Shutdown() != noErr) {
         Alert(kAlertSoundError, NULL);

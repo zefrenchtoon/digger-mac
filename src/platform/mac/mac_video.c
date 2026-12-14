@@ -212,6 +212,7 @@ static WindowPtr CreateVideoWindow(Boolean fullScreen,
 
     if (fullScreen) {
         bounds = screenBounds;
+        bounds.top = (short)(bounds.top + kMenuBarHeight);
     } else {
         width = (short)(buffer->width + kWindowFrameWidth);
         height = (short)(buffer->height + kWindowTitleHeight);

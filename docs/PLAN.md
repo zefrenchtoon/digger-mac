@@ -137,6 +137,12 @@ Display > Video Test screen exercises the buffers, target-specific scale
 modes, and full-screen/windowed transitions. Emulator verification remains
 open before this step can be marked complete.
 
+The full-screen test window now starts below the menu bar instead of removing
+the menu bar, avoiding the null-menu path implicated by the System 6 bomb
+report and keeping menu commands available. Command-W is handled directly as
+an additional full-screen-to-windowed shortcut. Recheck both emulator targets
+before marking the video layer complete.
+
 ### Phase 5: deferred features
 
 | # | Step | Status |
@@ -154,6 +160,9 @@ open before this step can be marked complete.
   QuickDraw Extensions trap before creating color worlds.
 - Display buffers are allocated at the selected output scale, so `CopyBits`
   presents them 1:1 instead of scaling during each frame.
+- Full-screen windows occupy the display area below the classic menu bar;
+  retaining the menu bar keeps the display commands available and avoids
+  replacing the current menu bar with a null handle.
 - The Sound Manager in System 6.0.5 is limited: keep effects short and use a
   single channel with priorities mirroring the original game.
 - Music playback uses a `TickCount` scheduler and immediate Sound Manager
@@ -231,3 +240,6 @@ open before this step can be marked complete.
   `GWorld` buffers, tracks dirty rectangles, and presents without runtime
   scaling. Display > Video Test exposes the target-specific scale choices and
   full-screen/windowed modes; Snow and Basilisk II verification remains.
+- The video test keeps the menu bar visible in both modes and handles
+  Command-W directly to return from full-screen to windowed mode. System 6
+  emulator verification of the startup bomb fix remains pending.
