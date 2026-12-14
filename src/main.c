@@ -20,6 +20,7 @@
 
 #include "platform/mac/mac_env.h"
 #include "platform/mac/mac_input.h"
+#include "platform/mac/mac_level_renderer.h"
 #include "platform/mac/mac_levels.h"
 #include "platform/mac/mac_sprites.h"
 #include "platform/mac/mac_sound.h"
@@ -39,6 +40,7 @@ enum {
     kItemAbout = 1,
     kItemQuit  = 1,
     kItemSpriteViewer = 1,
+    kItemLevelTest = 2,
     kItemSoundTest = 1,
     kItemVideoTest = 1,
     kItemWindowed = 2,
@@ -64,6 +66,7 @@ static DiggerLevelPack gLevelPack;
 static OSErr      gLevelLoadError;
 static WindowPtr  gDiagWindow;
 static Boolean    gQuit;
+static Boolean    gShowLevelTest;
 
 static void InitToolbox(void)
 {
@@ -132,13 +135,32 @@ static OSErr DrawVideoTestPattern(void)
     return noErr;
 }
 
-static void OpenVideoTest(void)
+static OSErr DrawActiveVideoTest(void)
+{
+    OSErr error;
+
+    if (gShowLevelTest) {
+        error = MacLevelRenderer_Draw(&gLevelPack, 0);
+        if (error == noErr) {
+            MacVideo_Present();
+        }
+        return error;
+    }
+    return DrawVideoTestPattern();
+}
+
+static void OpenVideoTest(Boolean showLevelTest)
 {
     const ResFileInfo *graphics;
     OSErr error;
 
     if (MacVideo_GetWindow() != NULL) {
         SelectWindow(MacVideo_GetWindow());
+        gShowLevelTest = showLevelTest;
+        error = DrawActiveVideoTest();
+        if (error != noErr) {
+            Alert(kAlertVideoError, NULL);
+        }
         return;
     }
 
@@ -152,13 +174,15 @@ static void OpenVideoTest(void)
         Alert(kAlertVideoError, NULL);
         return;
     }
+    gShowLevelTest = showLevelTest;
     error = MacSprites_Init(graphics->refNum);
     if (error == noErr) {
-        error = DrawVideoTestPattern();
+        error = DrawActiveVideoTest();
     }
     if (error != noErr) {
         MacSprites_Close();
         MacVideo_Close(MacVideo_GetWindow());
+        gShowLevelTest = false;
         Alert(kAlertVideoError, NULL);
     }
 }
@@ -191,7 +215,7 @@ static void SetVideoScale(MacVideoScale scale)
         Alert(kAlertVideoError, NULL);
         return;
     }
-    error = DrawVideoTestPattern();
+    error = DrawActiveVideoTest();
     if (error != noErr) {
         Alert(kAlertVideoError, NULL);
     }
@@ -352,10 +376,14 @@ static void DoMenuCommand(long menuResult)
         }
     } else if (menuID == kMenuFile && item == kItemQuit) {
         gQuit = true;
-    } else if (menuID == kMenuGraphics && item == kItemSpriteViewer) {
-        if (!SpriteViewer_Open(MacEnv_WantsColor(&gEnv),
-                               gEnv.screenWidth, gEnv.screenHeight)) {
-            Alert(kAlertViewerError, NULL);
+    } else if (menuID == kMenuGraphics) {
+        if (item == kItemSpriteViewer) {
+            if (!SpriteViewer_Open(MacEnv_WantsColor(&gEnv),
+                                   gEnv.screenWidth, gEnv.screenHeight)) {
+                Alert(kAlertViewerError, NULL);
+            }
+        } else if (item == kItemLevelTest) {
+            OpenVideoTest(true);
         }
     } else if (menuID == kMenuSound && item == kItemSoundTest) {
         if (SoundTest_Open(gEnv.screenWidth, gEnv.screenHeight) != noErr) {
@@ -364,7 +392,7 @@ static void DoMenuCommand(long menuResult)
     } else if (menuID == kMenuDisplay) {
         switch (item) {
         case kItemVideoTest:
-            OpenVideoTest();
+            OpenVideoTest(false);
             break;
         case kItemWindowed:
             SetVideoMode(false);
@@ -414,6 +442,7 @@ static void HandleMouseDown(EventRecord *event)
             } else if (window == MacVideo_GetWindow()) {
                 MacSprites_Close();
                 MacVideo_Close(window);
+                gShowLevelTest = false;
             } else {
                 SpriteViewer_Close(window);
             }

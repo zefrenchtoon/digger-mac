@@ -30,7 +30,8 @@ resource 'MENU' (129) {
 resource 'MENU' (130) {
     130, textMenuProc, allEnabled, enabled, "Graphics",
     {
-        "Sprite Viewer", noIcon, "V", noMark, plain
+        "Sprite Viewer", noIcon, "V", noMark, plain;
+        "Level Test", noIcon, "L", noMark, plain
     }
 };
 

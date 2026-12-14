@@ -81,7 +81,9 @@ The pixel payload follows the header, then the optional mask. Packed 1-bit
 rows are MSB-first with a stride of `(width + 7) / 8` bytes. In B&W sprite
 pixels, 1 means black. Color sprite pixels are palette indices 0-15. Mask
 rows use the same packed layout; ordinary masks have 1 for transparent.
-Shape masks instead preserve the source-specific collision predicate.
+Shape masks preserve the source-specific mask data: set bits leave the
+destination unchanged, while clear bits draw the sprite pixel. Mask-only
+terrain shapes draw palette index 0 through the clear bits.
 
 Flags are `0x0001` for pixel data, `0x0002` for mask data, `0x0004` for a
 transparency mask, and `0x0008` for a source-shape mask. If pixel or mask data

@@ -34,8 +34,10 @@ to windowed mode. The menu remains available in either mode. Keys 1, 2, and 3
 select the available scale modes. On the Macintosh SE, the choices are x1 and
 x1.5; on the Macintosh IIsi, they are x1 and x2. In the sound test,
 Left/Right selects effects, Up/Down selects music, Space plays an effect, M
-plays music, and S stops playback. Level resources are validated and loaded
-at launch. Game-engine implementation remains in progress.
+plays music, and S stops playback. **Graphics > Level Test** draws the first
+loaded level with its background tiles and terrain masks. Level resources are
+validated and loaded at launch. Game-engine implementation remains in
+progress.
 
 ## Distribution layout
 

@@ -146,10 +146,12 @@ game's 70 Hz timer units and default frame duration, plus a `GetKeys` adapter
 with configurable bindings for both players. Hooking these services into the
 game loop and persisting custom keys remain future work.
 
-Phase 4.3 has started with `MacSprites`, a resource-backed renderer that
-selects the pre-scaled sprite variant, applies transparency masks, clips to
-the video buffer, and marks the affected rectangle dirty. Display > Video
-Test draws sample sprites over the calibration pattern.
+Phase 4.3 includes `MacSprites`, a resource-backed renderer that selects the
+pre-scaled sprite variant, applies transparency or terrain-shape masks, clips
+to the video buffer, and marks the affected rectangle dirty. Display > Video
+Test draws sample sprites over the calibration pattern. Graphics > Level Test
+renders the first loaded map using its matching repeating background and the
+original terrain-mask layout.
 
 ### Phase 5: deferred features
 
@@ -174,7 +176,8 @@ Test draws sample sprites over the calibration pattern.
 - `MacSprites` draws logical game coordinates with pre-scaled resource
   variants. 1-bit pixels are MSB-first; indexed-color pixels use the palette
   in the color graphics resource. Transparency masks leave destination pixels
-  unchanged, and each blit adds its clipped bounds to the dirty-region list.
+  unchanged; terrain-shape masks draw palette index 0 through the shape. Each
+  blit adds its clipped bounds to the dirty-region list.
 - The original timer uses 17,094 units per 70 Hz refresh and defaults to
   80,000 units per game frame. `MacTiming` converts those intervals to the
   60 Hz Macintosh tick clock with a fractional accumulator.
@@ -198,6 +201,10 @@ Test draws sample sprites over the calibration pattern.
 - `MacLevels_Load` validates the index and all referenced maps before exposing
   the pack to the application. The diagnostic window reports the loaded level
   count and bonus threshold.
+- `MacLevelRenderer` tiles the background sprite selected by the 1-based game
+  level number and draws terrain from the map's horizontal and vertical wall
+  cells. Graphics > Level Test exercises this rendering independently from
+  the gameplay loop.
 - Original reference inputs are excluded from Git; committed generated Rez
   files provide the build fallback.
 - `icon2rez.py` builds monochrome and 4-bit icon families plus the `BNDL` and
@@ -266,4 +273,6 @@ Test draws sample sprites over the calibration pattern.
   without accumulating fractional-frame drift. `MacInput` polls `GetKeys`
   and exposes configurable bindings for both players.
 - `MacSprites` blits pre-scaled monochrome and indexed-color sprites with
-  transparency masks into the offscreen video buffer.
+  transparency and terrain-shape masks into the offscreen video buffer.
+- `MacLevelRenderer` draws the first loaded level's repeating background and
+  terrain masks; Graphics > Level Test provides an isolated rendering check.

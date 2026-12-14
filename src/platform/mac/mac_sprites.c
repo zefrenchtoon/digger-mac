@@ -21,7 +21,7 @@ enum {
     kMaskShape = 0x0008,
     kPixelFormat1Bpp = 1,
     kPixelFormatIndexed8 = 2,
-    kMaximumSpriteDimension = 64
+    kMaximumSpriteDimension = 128
 };
 
 static short gGraphicsRefNum = -1;
@@ -100,7 +100,8 @@ static OSErr DrawResource(short spriteIndex, short logicalX, short logicalY)
         height > kMaximumSpriteDimension ||
         (flags & ~(kSpriteHasPixels | kSpriteHasMask |
                    kMaskTransparency | kMaskShape)) != 0 ||
-        !(flags & kSpriteHasPixels) ||
+        (!(flags & kSpriteHasPixels) &&
+         (!(flags & kSpriteHasMask) || !(flags & kMaskShape))) ||
         ((flags & (kMaskTransparency | kMaskShape)) &&
          !(flags & kSpriteHasMask)) ||
         ((flags & kSpriteHasMask) &&
@@ -118,9 +119,10 @@ static OSErr DrawResource(short spriteIndex, short logicalX, short logicalY)
 
     pixelStride = (unsigned short)((width + 7) / 8);
     maskStride = pixelStride;
-    pixelBytes = pixelFormat == kPixelFormat1Bpp ?
-        (unsigned long)pixelStride * height :
-        (unsigned long)width * height;
+    pixelBytes = (flags & kSpriteHasPixels) ?
+        (pixelFormat == kPixelFormat1Bpp ?
+         (unsigned long)pixelStride * height :
+         (unsigned long)width * height) : 0;
     maskBytes = (flags & kSpriteHasMask) ?
         (unsigned long)maskStride * height : 0;
     expectedSize = kSpriteHeaderSize + pixelBytes + maskBytes;
@@ -180,19 +182,21 @@ static OSErr DrawResource(short spriteIndex, short logicalX, short logicalY)
         for (x = clipLeft; x < clipRight; x++) {
             unsigned short sourceX = (unsigned short)((long)x - destX);
 
-            if ((flags & kMaskTransparency) &&
+            if ((flags & kSpriteHasMask) &&
                 GetPackedBit(mask, maskStride, sourceX, sourceY)) {
                 continue;
             }
 
             if (pixelFormat == kPixelFormatIndexed8) {
-                destinationRow[x] =
-                    pixels[sourceY * width + sourceX];
+                destinationRow[x] = (flags & kSpriteHasPixels) ?
+                    pixels[sourceY * width + sourceX] : 0;
             } else {
                 unsigned char pixelMask = (unsigned char)(0x80 >> (x & 7));
                 unsigned char *destinationByte = &destinationRow[x >> 3];
+                Boolean pixelOn = !(flags & kSpriteHasPixels) ||
+                    GetPackedBit(pixels, pixelStride, sourceX, sourceY);
 
-                if (GetPackedBit(pixels, pixelStride, sourceX, sourceY)) {
+                if (pixelOn) {
                     *destinationByte |= pixelMask;
                 } else {
                     *destinationByte &= (unsigned char)~pixelMask;
