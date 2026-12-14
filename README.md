@@ -36,8 +36,10 @@ x1.5; on the Macintosh IIsi, they are x1 and x2. In the sound test,
 Left/Right selects effects, Up/Down selects music, Space plays an effect, M
 plays music, and S stops playback. **Graphics > Level Test** draws the first
 loaded level with its background tiles, terrain masks, bags, emeralds, and
-starting Digger. Level resources are validated and loaded at launch.
-Game-engine implementation remains in progress.
+starting Digger. Arrow keys move the preview Digger at the fixed game-frame
+rate; terrain collision and digging are not implemented yet. Level resources
+are validated and loaded at launch. Game-engine implementation remains in
+progress.
 
 ## Distribution layout
 

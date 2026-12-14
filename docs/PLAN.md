@@ -143,15 +143,19 @@ handled directly as an additional full-screen-to-windowed shortcut.
 
 Phase 4.2 now has a fixed-rate Macintosh tick scheduler based on the original
 game's 70 Hz timer units and default frame duration, plus a `GetKeys` adapter
-with configurable bindings for both players. Hooking these services into the
-game loop and persisting custom keys remain future work.
+with configurable bindings for both players. Graphics > Level Test uses these
+services to move the preview Digger with the arrow keys. Custom key persistence
+and full game-loop integration remain future work.
 
 Phase 4.3 includes `MacSprites`, a resource-backed renderer that selects the
 pre-scaled sprite variant, applies transparency or terrain-shape masks, clips
 to the video buffer, and marks the affected rectangle dirty. Display > Video
 Test draws sample sprites over the calibration pattern. Graphics > Level Test
 renders the first loaded map using its matching repeating background, original
-terrain-mask layout, bags, emeralds, and starting Digger.
+terrain-mask layout, bags, emeralds, and starting Digger. `MacGame` updates
+the preview Digger at the original frame interval and restores the pixels
+under its sprite between moves; terrain collision and excavation remain
+unimplemented.
 
 ### Phase 5: deferred features
 
@@ -185,6 +189,9 @@ terrain-mask layout, bags, emeralds, and starting Digger.
   bindings for two alternating players. Defaults are the arrow keys plus
   Space for player one, and W/A/S/Z plus Tab for player two. Preference
   storage is part of the options and preferences phase.
+- `MacGame` uses `MacTiming` and `MacInput` to move the Level Test Digger by
+  four horizontal or three vertical logical pixels per frame. The preview
+  does not yet enforce terrain collisions or excavate tunnels.
 - The Sound Manager in System 6.0.5 is limited: keep effects short and use a
   single channel with priorities mirroring the original game.
 - Music playback uses a `TickCount` scheduler and immediate Sound Manager
@@ -276,6 +283,8 @@ terrain-mask layout, bags, emeralds, and starting Digger.
   transparency and terrain-shape masks into the offscreen video buffer.
 - `MacLevelRenderer` draws the first loaded level's repeating background and
   terrain masks; Graphics > Level Test provides an isolated rendering check.
+- `MacGame` adds fixed-rate arrow-key movement for the Level Test Digger and
+  restores its saved background pixels when it moves.
 - The user reports that Level Test works on IIsi/System 7. SE/System 6 exposed
   incorrect mask flags in monochrome terrain resources; the converter and
   committed resources now mark these masks as terrain shapes. The user

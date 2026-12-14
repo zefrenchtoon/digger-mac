@@ -14,13 +14,14 @@
 #include <Memory.h>
 #include <ToolUtils.h>
 #include <Devices.h>
+#include <OSUtils.h>
 #include <TextUtils.h>
 #include <stdio.h>
 #include <string.h>
 
 #include "platform/mac/mac_env.h"
+#include "platform/mac/mac_game.h"
 #include "platform/mac/mac_input.h"
-#include "platform/mac/mac_level_renderer.h"
 #include "platform/mac/mac_levels.h"
 #include "platform/mac/mac_sprites.h"
 #include "platform/mac/mac_sound.h"
@@ -137,15 +138,10 @@ static OSErr DrawVideoTestPattern(void)
 
 static OSErr DrawActiveVideoTest(void)
 {
-    OSErr error;
-
     if (gShowLevelTest) {
-        error = MacLevelRenderer_Draw(&gLevelPack, 0);
-        if (error == noErr) {
-            MacVideo_Present();
-        }
-        return error;
+        return MacGame_Start(&gLevelPack, 0);
     }
+    MacGame_Stop();
     return DrawVideoTestPattern();
 }
 
@@ -440,6 +436,7 @@ static void HandleMouseDown(EventRecord *event)
                     Alert(kAlertSoundError, NULL);
                 }
             } else if (window == MacVideo_GetWindow()) {
+                MacGame_Stop();
                 MacSprites_Close();
                 MacVideo_Close(window);
                 gShowLevelTest = false;
@@ -507,17 +504,36 @@ static void EventLoop(void)
 {
     EventRecord event;
     Boolean soundErrorReported = false;
+    Boolean gameWasActive = false;
 
     while (!gQuit) {
         Boolean gotEvent;
+        Boolean gameActive;
         OSErr soundError;
 
+        gameActive = MacGame_IsActive() &&
+                     FrontWindow() == MacVideo_GetWindow();
         if (gEnv.hasWaitNextEvent) {
             unsigned long sleepTicks =
                 MacSound_IsMusicActive() ? 1UL : 30UL;
 
+            if (gameActive) {
+                unsigned long frameTicks = MacTiming_TicksUntilFrame();
+
+                if (frameTicks == 0) {
+                    frameTicks = 1;
+                }
+                if (sleepTicks > frameTicks) {
+                    sleepTicks = frameTicks;
+                }
+            }
             gotEvent = WaitNextEvent(everyEvent, &event, sleepTicks, NULL);
         } else {
+            if (gameActive && MacTiming_TicksUntilFrame() > 0) {
+                unsigned long finalTicks;
+
+                Delay(1, &finalTicks);
+            }
             SystemTask();
             gotEvent = GetNextEvent(everyEvent, &event);
         }
@@ -535,6 +551,27 @@ static void EventLoop(void)
             }
         } else {
             soundErrorReported = false;
+        }
+
+        gameActive = MacGame_IsActive() &&
+                     FrontWindow() == MacVideo_GetWindow();
+        if (gameActive) {
+            OSErr gameError;
+
+            if (!gameWasActive) {
+                MacTiming_Init();
+            }
+            gameWasActive = true;
+            if (MacTiming_FrameReady()) {
+                gameError = MacGame_Update();
+                if (gameError != noErr) {
+                    MacGame_Stop();
+                    gShowLevelTest = false;
+                    Alert(kAlertVideoError, NULL);
+                }
+            }
+        } else {
+            gameWasActive = false;
         }
     }
 }
@@ -562,6 +599,7 @@ int main(void)
     EventLoop();
 
     if (MacVideo_GetWindow() != NULL) {
+        MacGame_Stop();
         MacSprites_Close();
         MacVideo_Close(MacVideo_GetWindow());
     }

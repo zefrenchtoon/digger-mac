@@ -123,6 +123,7 @@ endif()
 set(DIGGER_SOURCES
     src/main.c
     src/platform/mac/mac_env.c
+    src/platform/mac/mac_game.c
     src/platform/mac/mac_input.c
     src/platform/mac/mac_level_renderer.c
     src/platform/mac/mac_levels.c

@@ -19,16 +19,13 @@ enum {
     kBottomBlobSprite = 83,
     kEmeraldSprite = 0,
     kBagSprite = 1,
-    kStartingDiggerSprite = 23,
     kLogicalWidth = 320,
     kLogicalHeight = 200,
     kBackgroundTop = 14,
     kBackgroundTileWidth = 20,
     kBackgroundTileHeight = 4,
     kCellWidth = 20,
-    kCellHeight = 18,
-    kStartingDiggerCellX = 7,
-    kStartingDiggerCellY = 9
+    kCellHeight = 18
 };
 
 static unsigned short FieldValue(unsigned char cell)
@@ -169,10 +166,7 @@ static OSErr DrawMapObjects(const unsigned char *map)
         }
     }
 
-    return MacSprites_Draw(
-        kStartingDiggerSprite,
-        (short)(kStartingDiggerCellX * kCellWidth + 12),
-        (short)(kStartingDiggerCellY * kCellHeight + 18));
+    return noErr;
 }
 
 OSErr MacLevelRenderer_Draw(const DiggerLevelPack *pack, short levelIndex)
